@@ -429,8 +429,7 @@ const allRank=()=>[...RANKING,{n:S.name,b:S.belt,p:S.pts,me:1}].sort((a,b)=>b.p-
 
 const views={
   home(){
-    const i=BELTS.findIndex(b=>b.id===S.belt),cb=belt(S.belt),nx=BELTS[i+1];
-    const pct=nx?Math.min(100,Math.max(0,(S.pts-cb.min)/(nx.min-cb.min)*100)):100;
+    const cb=belt(S.belt);
     const all=allRank(),myRank=all.findIndex(x=>x.me)+1,medals=S.g+S.s+S.b;
     const mv=MOVES[new Date().getDate()%MOVES.length],mb=belt(mv.b);
     const tile=(a,t,s,c,n)=>`<button class="card tilt quick" ${a} style="--c:${c}"><div class="ic">${I(t)}</div><div class="tx"><b>${s[0]}</b><span>${s[1]}</span></div><div class="nb">${fa(n)}</div>${I("chev","ch")}</button>`;
@@ -439,21 +438,14 @@ const views={
       <div class="hi in">${S.club}</div><h1 class="in">${S.name}</h1>
       <div class="in"><span class="pill">${beltSVG(S.belt)}کمربند ${cb.n}</span></div>
       <div class="chips2 in"><span>${I("bolt")}<b>${fa(S.pts)}</b> امتیاز</span><span>${I("cup")}رتبه <b>${fa(myRank)}</b></span><span>${I("star")}<b>${fa(medals)}</b> مدال</span></div>
-      <div class="prog in"><div class="t"><span>${nx?"مسیر تا کمربند "+nx.n+" · "+fa(Math.max(0,nx.min-S.pts))+" امتیاز مانده":"بالاترین رده"}</span><span>${fa(Math.round(pct))}٪</span></div>
-        <div class="bar2">${[1,2,3,4,5,6,7,8,9].map(k=>`<i style="inset-inline-start:${k*10}%"></i>`).join("")}<b style="width:calc(${pct}% - 4px)"></b></div></div>
     </section>
 
     <div class="ticker"><div class="lab">اطلاعیه</div><div class="mask"><div class="trk">${[1,2].map(()=>NEWS.map(n=>`<span>${n.d} ${n.m} — ${n.t}</span>`).join("")).join("")}</div></div></div>
 
-    <div class="grid g3" style="margin-top:14px">
-      <div class="card tilt stat cn" style="--c:var(--red)"><div class="ic">${I("bolt")}</div><b data-count="${S.pts}">0</b><span>امتیاز</span><div class="ft">${nx?fa(Math.max(0,nx.min-S.pts))+" تا "+nx.n:"رده‌ی نهایی"}</div></div>
-      <div class="card tilt stat cn" style="--c:var(--gold)"><div class="ic">${I("star")}</div><b data-count="${medals}">0</b><span>مدال</span><div class="ft"><span class="dt" style="--c:var(--gold)">${fa(S.g)}</span><span class="dt" style="--c:var(--silver)">${fa(S.s)}</span><span class="dt" style="--c:var(--bronze)">${fa(S.b)}</span></div></div>
+    <div class="grid g2" style="margin-top:14px">
+      <div class="card tilt stat cn" style="--c:var(--red)"><div class="ic">${I("bolt")}</div><b data-count="${S.pts}">0</b><span>امتیاز</span></div>
       <div class="card tilt stat cn" style="--c:var(--blue)"><div class="ic">${I("cup")}</div><b data-count="${myRank}">0</b><span>رتبه</span><div class="ft">از ${fa(all.length)} نفر</div></div>
     </div>
-
-    <div class="head"><h2>مسیر کمربندها</h2><small>${fa(i+1)} از ${fa(BELTS.length)}</small></div>
-    <div class="card"><div class="path">${BELTS.map((b,k)=>`<div class="stp2 ${k<i?"done":k===i?"now":"next"}">${beltSVG(b.id)}<div class="dot"></div>${b.n}<small>${fa(b.min)}+</small></div>`).join("")}</div></div>
-
     <div class="grid g2" style="margin-top:14px">
       <div class="card tilt feat"><div class="big">${fa(mv.p)}</div><div class="tag">${beltSVG(mv.b)}حرکت امروز</div><h2>${mv.n}</h2><p>${TIP}</p>
         <div class="lv">سطح ${[1,2,3,4,5].map(k=>`<i class="${k<=lvl(mv.p)?"on":""}"></i>`).join("")} · کمربند ${mb.n}</div>
