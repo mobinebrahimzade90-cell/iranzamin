@@ -493,9 +493,9 @@ function countUp(){
 }
 function render(keep){
   chrome();const m=$("#view");m.style.animation="none";m.offsetHeight;m.style.animation="";
-  m.innerHTML=views[S.tab]();if(!keep)window.scrollTo(0,0);countUp();
+  m.innerHTML=views[S.tab]();if(!keep)window.scrollTo(0,0);countUp();const ticker=$("#noticeTicker");if(ticker){const pause=()=>ticker.classList.add("is-paused"),resume=()=>ticker.classList.remove("is-paused");ticker.addEventListener("pointerdown",pause);["pointerup","pointercancel","pointerleave"].forEach(ev=>ticker.addEventListener(ev,resume));}
   const q=$("#q");if(q){q.oninput=()=>{$("#list").innerHTML=shopHTML(q.value)};q.oninput()}
-  const fq=$("#formQ");if(fq)fq.oninput=()=>{$("#formGrid").innerHTML=formCards(FORMS,fq.value)};
+  const fq=$("#formQ");if(fq){fq.oninput=()=>{$("#formGrid").innerHTML=formCards(FORMS,fq.value)};fq.oninput()}
   const c=$("#club");if(c)c.oninput=()=>{S.club=c.value;save()};
   const n=$("#nm");if(n)n.oninput=()=>{S.name=n.value;save();$("#meBtn").textContent=S.name.trim()[0]||"؟"};
 }
@@ -545,7 +545,6 @@ document.addEventListener("click",e=>{
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#veil").classList.contains("on"))closeSheet()});
 document.addEventListener("change",e=>{const i=e.target.dataset.moveDone;if(i===undefined)return;const n=+i;S.completedMoves=S.completedMoves||[];if(e.target.checked){if(!S.completedMoves.includes(n))S.completedMoves.push(n)}else S.completedMoves=S.completedMoves.filter(x=>x!==n);save();toast(e.target.checked?"انجام حرکت ثبت شد":"ثبت انجام حرکت برداشته شد")});
 
-const ticker=$("#noticeTicker");if(ticker){const pause=()=>ticker.classList.add("is-paused"),resume=()=>ticker.classList.remove("is-paused");ticker.addEventListener("pointerdown",pause);["pointerup","pointercancel","pointerleave"].forEach(ev=>ticker.addEventListener(ev,resume));}
 /* اثر سه‌بعدی و درخشش هولوگرافیک هنگام هاور */
 document.addEventListener("pointermove",e=>{
   if(e.pointerType==="touch")return;
