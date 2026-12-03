@@ -1,4 +1,4 @@
-name: Deploy static site to GitHub Pages # latest redesign release
+name: Deploy static site to GitHub Pages # latest redesign release 2
 on:
   push:
     branches: [main]
