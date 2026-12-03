@@ -269,6 +269,7 @@ h2{font-size:18px;font-weight:900}
 .item:hover .ph img{transform:scale(1.1)}
 .price{color:var(--red);font-weight:900}
 
+.home-hero{margin-top:14px}.ticker{cursor:pointer;user-select:none}.ticker.is-paused .trk{animation-play-state:paused}.subWrapCenter{display:flex;justify-content:center}.learn-tabs{display:flex;justify-content:center;width:fit-content;max-width:100%;margin:16px auto 20px;padding:5px;gap:4px;border-radius:16px;background:var(--card);box-shadow:var(--sh1)}.learn-tabs button{padding:9px 22px;border-radius:12px;font-weight:900;color:var(--mute)}.learn-tabs button[aria-pressed=true]{background:var(--navy);color:#fff}.belt-grid,.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.belt-tile{min-height:112px;border-radius:20px;padding:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;position:relative}.belt-tile:before{content:"";position:absolute;inset:0 0 auto;height:5px;background:var(--belt-color)}.belt-tile .belt-art{width:100px;max-width:70%}.form-tile{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;text-align:center;border-radius:20px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh1);padding:14px}.form-tile .num{width:46px;height:46px;border-radius:15px;display:grid;place-items:center;background:var(--bg);font-size:22px;font-weight:900}.dan-list{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.dan-list button{padding:11px 6px;border-radius:13px;background:var(--bg);font-weight:900}.detail-block,.term-card{padding:14px;border-radius:16px;background:var(--bg);border:1px solid var(--line);margin-top:10px}.detail-block p{font-size:14px;color:var(--mute);line-height:2}.done-row{display:flex;align-items:center;gap:10px;padding:14px;margin-top:10px;border-radius:16px;background:var(--bg);font-weight:800}.done-row input{width:22px;height:22px;accent-color:var(--green)}.symbol{padding:16px;border-radius:17px;background:linear-gradient(135deg,var(--navy),var(--navy2));color:#fff}.symbol p{color:#d4defb;font-size:14px;line-height:2;margin-top:6px}.term-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.term-word{font-weight:900;font-size:16px}.term-card p{font-size:13px;color:var(--mute)}.notice-list{display:grid;gap:10px}.notice-item{padding:13px;border-radius:15px;background:var(--bg);border:1px solid var(--line);display:flex;gap:12px}.notice-date{min-width:52px;padding:7px;border-radius:12px;background:var(--navy);color:#fff;text-align:center;font-size:12px;font-weight:900}.podium.compact{gap:7px}.podium.compact .pod{font-size:11px;max-width:104px}.podium.compact .pod .av{width:40px;height:40px}.podium.compact .pod.p1 .av{width:48px;height:48px}.podium.compact .pod .blk{font-size:21px;margin-top:5px}@media(max-width:480px){.learn-tabs{width:100%}.learn-tabs button{flex:1;padding:9px 7px;font-size:13px}.belt-grid,.form-grid{gap:9px}}@media(min-width:620px){.belt-grid,.form-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* ---------- dock ---------- */
 .dock{position:fixed;inset-inline:0;bottom:0;z-index:30;display:flex;justify-content:center;padding:0 12px calc(12px + env(safe-area-inset-bottom,0px));pointer-events:none}
 .dock div{pointer-events:auto;display:flex;gap:6px;padding:7px;background:linear-gradient(180deg,rgba(24,40,92,.94),rgba(12,23,54,.96));backdrop-filter:blur(14px);border-radius:26px;box-shadow:0 22px 36px -10px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 1px rgba(255,255,255,.08);width:min(480px,100%)}
@@ -311,7 +312,7 @@ h2{font-size:18px;font-weight:900}
   <button class="me" id="meBtn" aria-label="پروفایل من" title="پروفایل من"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></button>
   <nav class="tabs" role="tablist" id="tabs"></nav>
 </div><div id="sp"></div></header>
-<div class="wrap" id="subWrap"></div>
+<div class="wrap subWrapCenter" id="subWrap"></div>
 <main class="wrap" id="view"></main>
 
 <nav class="dock" aria-label="دسترسی سریع"><div>
@@ -393,7 +394,7 @@ const TRI=`<div class="tri"><div><i></i><i></i><i></i></div><div><span class="br
 const dots=n=>`<span class="dots" title="سطح سختی">${[1,2,3,4,5].map(k=>`<i class="${k<=n?"on":""}"></i>`).join("")}</span>`;
 
 /* ---- حالت ---- */
-let S=Object.assign({club:"نام باشگاه",name:"نام هنرجو",belt:"white",pts:0,g:0,s:0,b:0,debt:0,tab:"home",sub:"moves",cat:""},
+let S=Object.assign({club:"نام باشگاه",name:"نام هنرجو",belt:"white",pts:0,g:0,s:0,b:0,debt:0,tab:"home",sub:"moves",cat:"",completedMoves:[]},
   JSON.parse(localStorage.getItem("dojang")||"{}"));
 const save=()=>{try{localStorage.setItem("dojang",JSON.stringify(S))}catch(e){}};
 let tt;const toast=m=>{const t=$("#toast");t.firstElementChild.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1500)};
@@ -402,7 +403,7 @@ const TABS=[["home","خانه","home"],["learn","آموزش","book"],["rank","ر
 function chrome(){
   $("#tabs").innerHTML=TABS.map(([k,n,ic])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${I(ic)}${n}</button>`).join("");
   document.documentElement.style.setProperty("--belt",belt(S.belt).c);
-  $("#subWrap").innerHTML=S.tab==="learn"?`<div class="sub"><button data-sub="moves" aria-pressed="${S.sub==="moves"}">حرکات</button><button data-sub="forms" aria-pressed="${S.sub==="forms"}">فُرم‌ها</button></div>`:"";
+  $("#subWrap").innerHTML=S.tab==="learn"?`<div class="learn-tabs"><button data-sub="moves" aria-pressed="${S.sub==="moves"}">حرکات</button><button data-sub="forms" aria-pressed="${S.sub==="forms"}">فرم‌ها</button><button data-sub="terms" aria-pressed="${S.sub==="terms"}">اصطلاحات</button></div>`:"";
   $("#feeBtn").classList.toggle("hot",S.debt>0);
 }
 
@@ -426,43 +427,24 @@ function podium(list){
   return`<div class="podium">${[1,0,2].filter(i=>top[i]).map(k=>{const x=top[k];return`<div class="pod p${k+1}" style="--c:${cs[k]}">${k===0?crown:""}<div class="av" style="--bc:${belt(x.b).c};color:${dark(x.b)?"#fff":"#111"}">${x.n.trim()[0]}</div><span>${x.n}</span><small>${fa(x.p)} امتیاز</small><div class="blk" style="height:${hs[k]}px">${fa(k+1)}</div></div>`}).join("")}</div>`;
 }
 const allRank=()=>[...RANKING,{n:S.name,b:S.belt,p:S.pts,me:1}].sort((a,b)=>b.p-a.p);
+function formCards(arr,q=""){const term=q.trim().toLocaleLowerCase("fa");const list=arr.map((x,i)=>({x,i})).filter(({x,i})=>!term||String(i+1).includes(term)||x.n.toLocaleLowerCase("fa").includes(term));const count=$("#formCount");if(count)count.textContent=fa(list.length)+" فرم";return list.length?list.map(({x,i})=>`<button class="form-tile" data-form-detail="${i}"><span class="num">${fa(i+1)}</span><b>${x.n}</b></button>`).join(""):emptyBox("فرمی پیدا نشد","شماره یا نام دیگری را جستجو کنید.");}
+const MOVE_DETAILS=[{how:"از حالت آماده شروع کنید؛ زانوی پای ضربه‌زننده را بالا بیاورید، ساق را رو به جلو باز کنید و با کنترل به حالت آماده برگردید."},{how:"از گارد، زانو را بالا بیاورید و لگن را بچرخانید؛ ساق را در مسیر قوسی به جلو هدایت کنید و سپس پا را کنترل‌شده جمع کنید."},{how:"بدن را به پهلو بچرخانید، زانوی پای ضربه‌زننده را جمع کنید و کف پا را در امتداد پهلو به بیرون فشار دهید؛ سپس به گارد برگردید."},{how:"پا را با کنترل بالا بیاورید و از بالا به پایین حرکت دهید. دامنه را متناسب با انعطاف خود انتخاب کنید و ابتدا ارتفاع کم را تمرین کنید."},{how:"ابتدا جهت پشت سر را نگاه کنید، سپس با چرخش کنترل‌شده‌ی بدن پا را به عقب هدایت کنید. فضای اطراف را بررسی و حرکت را آهسته تمرین کنید."},{how:"این حرکت چرخشی پیشرفته است؛ فقط پس از تسلط بر پایه‌ها و با نظارت مربی تمرین شود. ابتدا مسیر چرخش را بدون پرش و با سرعت کم یاد بگیرید."}];
+const FORM_DETAILS=[{symbol:"تکگوک ایل‌جانگ نماد گون و آغاز مسیر است.",how:"از حالت آماده شروع کنید. توالی پایه‌ی دفاع‌ها و ضربه‌های مستقیم را با مکث کوتاه میان هر تکنیک اجرا کنید؛ ترتیب دقیق را مطابق الگوی رسمی پومسه دنبال کنید."},{symbol:"تکگوک ای‌جانگ با نماد ته و مفهوم آرامش و انعطاف پیوند دارد.",how:"مسیر فرم را با تغییر جهت‌های منظم و پیوسته اجرا کنید. هنگام هر تغییر جهت ابتدا نگاه و سپس بدن را بچرخانید."},{symbol:"تکگوک سام‌جانگ با نماد ری و مفهوم آتش و روشنایی شناخته می‌شود.",how:"فرم را با ریتم منظم اجرا کنید؛ تعادل و برگشت سریع به گارد را حفظ کنید."},{symbol:"تکگوک سا‌جانگ با نماد جین و مفهوم تندر همراه است.",how:"تغییر جهت‌ها را قاطع اما کنترل‌شده انجام دهید. پیش از هر تکنیک وضعیت پاها را تثبیت کنید."},{symbol:"کوریو یکی از فرم‌های کمربند مشکی است.",how:"اجرای آن نیازمند تسلط بر پایه‌ها، دقت در مسیر حرکت و کنترل کامل بدن است. توالی تکنیک‌ها را از مربی یا مرجع رسمی بیاموزید."}];
 
 const views={
   home(){
-    const cb=belt(S.belt);
-    const all=allRank(),myRank=all.findIndex(x=>x.me)+1,medals=S.g+S.s+S.b;
-    const mv=MOVES[new Date().getDate()%MOVES.length],mb=belt(mv.b);
-    const tile=(a,t,s,c,n)=>`<button class="card tilt quick" ${a} style="--c:${c}"><div class="ic">${I(t)}</div><div class="tx"><b>${s[0]}</b><span>${s[1]}</span></div><div class="nb">${fa(n)}</div>${I("chev","ch")}</button>`;
-    return`
-    <section class="hero"><div class="rings"></div>${TAEGEUK}<div class="ghost">تکواندو</div>${TRI}<i class="k k1"></i><i class="k k2"></i><i class="k k3"></i><i class="k k4"></i><div class="ruler"></div>
-      <div class="hi in">${S.club}</div><h1 class="in">${S.name}</h1>
-      <div class="in"><span class="pill">${beltSVG(S.belt)}کمربند ${cb.n}</span></div>
-      <div class="chips2 in"><span>${I("bolt")}<b>${fa(S.pts)}</b> امتیاز</span><span>${I("cup")}رتبه <b>${fa(myRank)}</b></span><span>${I("star")}<b>${fa(medals)}</b> مدال</span></div>
-    </section>
-
-    <div class="ticker"><div class="lab">اطلاعیه</div><div class="mask"><div class="trk">${[1,2].map(()=>NEWS.map(n=>`<span>${n.d} ${n.m} — ${n.t}</span>`).join("")).join("")}</div></div></div>
-
-    <div class="grid g2" style="margin-top:14px">
-      <div class="card tilt stat cn" style="--c:var(--red)"><div class="ic">${I("bolt")}</div><b data-count="${S.pts}">0</b><span>امتیاز</span></div>
-      <div class="card tilt stat cn" style="--c:var(--blue)"><div class="ic">${I("cup")}</div><b data-count="${myRank}">0</b><span>رتبه</span><div class="ft">از ${fa(all.length)} نفر</div></div>
-    </div>
-    <div class="grid g2" style="margin-top:14px">
-      <div class="card tilt feat"><div class="big">${fa(mv.p)}</div><div class="tag">${beltSVG(mv.b)}حرکت امروز</div><h2>${mv.n}</h2><p>${TIP}</p>
-        <div class="lv">سطح ${[1,2,3,4,5].map(k=>`<i class="${k<=lvl(mv.p)?"on":""}"></i>`).join("")} · کمربند ${mb.n}</div>
-        <button class="btn" data-tab="learn">${I("flame")}برو به آموزش</button></div>
-      <div class="card cn"><h2 style="margin-bottom:10px">سکوی برترها</h2>${podium(all)}</div>
-    </div>
-
-    <div class="head"><h2>دسترسی سریع</h2></div>
-    <div class="grid g2">
-      ${tile('data-sub-go="moves"',"bolt",["حرکات","ضربه‌ها و امتیازها"],"var(--red)",MOVES.length)}
-      ${tile('data-sub-go="forms"',"form",["فُرم‌ها","پومسه‌ها به ترتیب سطح"],"var(--blue)",FORMS.length)}
-      ${tile('data-tab="rank"',"cup",["رده‌بندی","جایگاه خود را ببین"],"#d99a00",RANKING.length)}
-      ${tile('data-tab="shop"',"bag",["تجهیزات","دوبک، محافظ و بیشتر"],"var(--green)",SHOP.length)}
-    </div>
-
-    <div class="head"><h2>اطلاعیه‌ها</h2><small>${fa(NEWS.length)} مورد</small></div>
-    <div class="card cn">${NEWS.map(n=>`<div class="news" style="--c:${n.c}"><div class="d"><div><b>${n.d}</b>${n.m}</div></div><div class="t"><span class="kind">${n.k}</span>${n.t}</div></div>`).join("")}</div>`;
+    const all=allRank();
+    const tile=(a,t,labels,c,n)=>`<button class="card tilt quick" ${a} style="--c:${c}"><div class="ic">${I(t)}</div><div class="tx"><b>${labels[0]}</b><span>${labels[1]}</span></div><div class="nb">${fa(n)}</div>${I("chev","ch")}</button>`;
+    return `<section class="hero home-hero"><div class="rings"></div>${TAEGEUK}<div class="ghost">تکواندو</div>${TRI}<i class="k k1"></i><i class="k k2"></i><i class="k k3"></i><i class="k k4"></i><div class="ruler"></div><div class="hi in">${S.club}</div><h1 class="in">${S.name}</h1><div class="in"><span class="pill">${beltSVG(S.belt)}کمربند ${belt(S.belt).n}</span></div></section>
+    <div class="ticker" id="noticeTicker"><button class="lab" id="noticeOpen" type="button">اطلاعیه</button><div class="mask"><div class="trk">${[1,2].map(()=>NEWS.map(n=>`<span>${n.d} ${n.m} — ${n.t}</span>`).join("")).join("")}</div></div></div>
+    <div class="grid g2" style="margin-top:14px"><div class="card cn"><h2 style="margin-bottom:8px">سکوی برترها</h2>${podium(all).replace('class="podium"','class="podium compact"')}</div></div>
+    <div class="head"><h2>دسترسی سریع</h2></div><div class="grid g2">
+    ${tile('data-sub-go="moves"',"bolt",["حرکات","تکنیک‌های کمربندها"],"var(--red)",MOVES.length)}
+    ${tile('data-sub-go="forms"',"form",["فرم‌ها","پومسه‌ها"],"var(--blue)",FORMS.length)}
+    ${tile('data-sub-go="terms"',"book",["اصطلاحات","واژه‌های تکواندو"],"#d99a00",Object.values(TERMS).flat().length)}
+    ${tile('data-tab="rank"',"cup",["رده‌بندی","جایگاه هنرجویان"],"var(--green)",RANKING.length)}
+    ${tile('data-tab="shop"',"bag",["تجهیزات","دوبک، محافظ و بیشتر"],"var(--green)",SHOP.length)}
+    </div>`;
   },
   profile(){
     const md=(k,n,c)=>`<div class="card tilt medal">${medalSVG(c)}<b>${fa(S[k])}</b><span>${n}</span><div class="stp" style="margin-top:8px"><button data-m="${k}" data-d="-1" aria-label="کم">−</button><button data-m="${k}" data-d="1" aria-label="زیاد">+</button></div></div>`;
@@ -483,9 +465,9 @@ const views={
     </div>`;
   },
   learn(){
-    const mv=S.sub==="moves";
-    return`<h1>${mv?"حرکات":"فُرم‌ها"}</h1><p class="lead">${mv?"ضربه‌ها و تکنیک‌های هر کمربند":"پومسه‌ها به ترتیب سطح"}؛ امتیاز و سطح سختی کنار هر مورد است.</p>
-    <div class="card"><div class="search">${I("find")}<input class="field" id="q" placeholder="جستجو…" aria-label="جستجو"><em id="cnt"></em></div><div id="list">${rows(mv?MOVES:FORMS)}</div></div>`;
+    if(S.sub==="moves")return `<h1>حرکات</h1><p class="lead">کمربند را انتخاب کنید تا فهرست تکنیک‌ها و راهنمای اجرای آن باز شود.</p><div class="belt-grid">${BELTS.map(b=>`<button class="belt-tile" data-belt-moves="${b.id}" style="--belt-color:${b.c}">${beltSVG(b.id,"belt-art")}<b>کمربند ${b.n}</b>${b.id==="black"?'<small>دان ۱ تا ۹</small>':""}</button>`).join("")}</div>`;
+    if(S.sub==="forms")return `<h1>فرم‌ها</h1><p class="lead">بر اساس شماره یا نام فرم جستجو کنید.</p><div class="search form-search">${I("find")}<input class="field" id="formQ" placeholder="شماره یا نام فرم…" aria-label="جستجوی فرم"><em id="formCount"></em></div><div class="form-grid" id="formGrid">${formCards(FORMS)}</div>`;
+    return `<h1>اصطلاحات تکواندو</h1><p class="lead">واژه‌های رایج را بر اساس کمربند مرور کنید.</p><div class="chips">${BELTS.map(b=>`<button data-term-belt="${b.id}" aria-pressed="${(S.tb||S.belt)===b.id}" style="--c:${b.c};--tc:${dark(b.id)?"#fff":"#111"}">${b.n}</button>`).join("")}</div><div class="term-grid">${(TERMS[S.tb||S.belt]||[]).map((t,i)=>`<div class="term-card"><div class="term-word">${t[0]}</div><p>${t[1]}</p><small>${fa(i+1)} · کمربند ${belt(S.tb||S.belt).n}</small></div>`).join("")}</div>`;
   },
   rank(){
     const r=[...RANKING].sort((a,b)=>b.p-a.p),mx=r[0]?r[0].p:1,cs=["var(--gold)","var(--silver)","var(--bronze)"];
@@ -512,7 +494,8 @@ function countUp(){
 function render(keep){
   chrome();const m=$("#view");m.style.animation="none";m.offsetHeight;m.style.animation="";
   m.innerHTML=views[S.tab]();if(!keep)window.scrollTo(0,0);countUp();
-  const q=$("#q");if(q){q.oninput=()=>{$("#list").innerHTML=S.tab==="shop"?shopHTML(q.value):rows(S.sub==="moves"?MOVES:FORMS,q.value)};q.oninput()}
+  const q=$("#q");if(q){q.oninput=()=>{$("#list").innerHTML=shopHTML(q.value)};q.oninput()}
+  const fq=$("#formQ");if(fq)fq.oninput=()=>{$("#formGrid").innerHTML=formCards(FORMS,fq.value)};
   const c=$("#club");if(c)c.oninput=()=>{S.club=c.value;save()};
   const n=$("#nm");if(n)n.oninput=()=>{S.name=n.value;save();$("#meBtn").textContent=S.name.trim()[0]||"؟"};
 }
@@ -532,6 +515,10 @@ function openSheet(k){
   const d=$("#debt");if(d)d.oninput=()=>{S.debt=+d.value.replace(/[^\d]/g,"")||0;save();$("#feeBtn").classList.toggle("hot",S.debt>0)};
 }
 const closeSheet=()=>{$("#veil").classList.remove("on");cur=null};
+function openNotices(){$("#sheet").innerHTML=`<div class="sh"><h2>همه اطلاعیه‌ها</h2><button class="x" id="close">${I("x")}</button></div><div class="notice-list">${NEWS.map(n=>`<div class="notice-item"><div class="notice-date">${n.d}<br>${n.m}</div><div><small style="color:${n.c};font-weight:900">${n.k}</small><p>${n.t}</p></div></div>`).join("")}</div>`;$("#veil").classList.add("on")}
+function openMoveList(id,dan){const items=MOVES.map((m,i)=>({m,i})).filter(x=>x.m.b===id);$("#sheet").innerHTML=`<div class="sh"><h2>${id==="black"?"کمربند مشکی — دان "+fa(dan):"کمربند "+belt(id).n}</h2><button class="x" id="close">${I("x")}</button></div>${id==="black"?'<div class="dan-list">'+Array.from({length:9},(_,i)=>`<button data-dan="${i+1}">دان ${fa(i+1)}</button>`).join("")+'</div>':""}<div class="notice-list">${items.length?items.map(({m,i})=>`<button class="row" data-move-detail="${i}"><div class="no">${fa(i+1)}</div><div class="n">${m.n}</div>${I("chev")}</button>`).join(""):emptyBox("محتوای این دان در حال تکمیل است","تکنیک‌های اختصاصی هنوز ثبت نشده‌اند.")}</div>`;$("#veil").classList.add("on")}
+function openMoveDetail(i){const m=MOVES[i],d=MOVE_DETAILS[i],done=(S.completedMoves||[]).includes(i);$("#sheet").innerHTML=`<div class="sh"><h2>${m.n}</h2><button class="x" id="close">${I("x")}</button></div><div class="detail-block"><b>نام حرکت</b><p>${m.n}</p></div><div class="detail-block"><b>نحوه اجرا</b><p>${d.how}</p></div><label class="done-row"><input type="checkbox" data-move-done="${i}" ${done?"checked":""}> حرکت را اجرا کردم</label><small>ثبت انجام حرکت ذخیره می‌شود؛ امتیازدهی بعداً از پنل مدیریت تنظیم خواهد شد.</small>`;$("#veil").classList.add("on")}
+function openFormDetail(i){const f=FORMS[i],d=FORM_DETAILS[i];$("#sheet").innerHTML=`<div class="sh"><h2>${f.n}</h2><button class="x" id="close">${I("x")}</button></div><div class="symbol"><b>نماد و مفهوم فرم</b><p>${d.symbol}</p></div><div class="detail-block"><b>نحوه اجرا</b><p>${d.how}</p></div><small>ترتیب دقیق تکنیک‌ها را مطابق الگوی رسمی و آموزش مربی دنبال کنید.</small>`;$("#veil").classList.add("on")}
 
 document.addEventListener("click",e=>{
   if(e.target.id==="veil")return closeSheet();
@@ -547,10 +534,18 @@ document.addEventListener("click",e=>{
   if(d.m){S[d.m]=Math.max(0,S[d.m]+ +d.d);save();return render(1)}
   if(d.pt){S.pts=Math.max(0,S.pts+ +d.pt);save();return render(1)}
   if(d.sheet)return openSheet(d.sheet);
+  if(t.id==="noticeOpen")return openNotices();
+  if(d.beltMoves)return openMoveList(d.beltMoves);
+  if(d.dan)return openMoveList("black",+d.dan);
+  if(d.moveDetail!==undefined)return openMoveDetail(+d.moveDetail);
+  if(d.formDetail!==undefined)return openFormDetail(+d.formDetail);
+  if(d.termBelt){S.tb=d.termBelt;save();return render(1)}
   if(d.tb){S.tb=d.tb;return openSheet("terms")}
 });
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&cur)closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#veil").classList.contains("on"))closeSheet()});
+document.addEventListener("change",e=>{const i=e.target.dataset.moveDone;if(i===undefined)return;const n=+i;S.completedMoves=S.completedMoves||[];if(e.target.checked){if(!S.completedMoves.includes(n))S.completedMoves.push(n)}else S.completedMoves=S.completedMoves.filter(x=>x!==n);save();toast(e.target.checked?"انجام حرکت ثبت شد":"ثبت انجام حرکت برداشته شد")});
 
+const ticker=$("#noticeTicker");if(ticker){const pause=()=>ticker.classList.add("is-paused"),resume=()=>ticker.classList.remove("is-paused");ticker.addEventListener("pointerdown",pause);["pointerup","pointercancel","pointerleave"].forEach(ev=>ticker.addEventListener(ev,resume));}
 /* اثر سه‌بعدی و درخشش هولوگرافیک هنگام هاور */
 document.addEventListener("pointermove",e=>{
   if(e.pointerType==="touch")return;
