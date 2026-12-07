@@ -420,7 +420,7 @@ const TABS=[["home","خانه","home"],["learn","آموزش","book"],["rank","ر
 
 function chrome(){
   $("#tabs").innerHTML=TABS.map(([k,n,ic])=>`<button class="tab" id="tab-${k}" role="tab" data-tab="${k}" aria-controls="view" tabindex="${S.tab===k?0:-1}" aria-selected="${S.tab===k}">${I(ic)}${n}</button>`).join("");
-  $("#view").setAttribute("aria-labelledby","tab-"+S.tab);
+  if(S.tab==="profile"){$("#view").removeAttribute("aria-labelledby");$("#view").setAttribute("aria-label","کارنامه من")}else{$("#view").setAttribute("aria-labelledby","tab-"+S.tab);$("#view").removeAttribute("aria-label")}
   document.documentElement.style.setProperty("--belt",belt(S.belt).c);
   $("#subWrap").innerHTML=S.tab==="learn"?`<div class="learn-tabs"><button data-sub="moves" aria-pressed="${S.sub==="moves"}">حرکات</button><button data-sub="forms" aria-pressed="${S.sub==="forms"}">فرم‌ها</button><button data-sub="terms" aria-pressed="${S.sub==="terms"}">اصطلاحات</button></div>`:"";
   $("#feeBtn").classList.toggle("hot",S.debt>0);
