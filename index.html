@@ -494,6 +494,7 @@ async function submitAuth(e){
   if(authMode==="signup"){
    const displayName=$("#authDisplay").value.trim(),familyName=$("#authFamilyName").value.trim(),clubName=$("#authClub").value.trim();
    if(displayName.length<2||familyName.length<2||clubName.length<2)throw new Error("نام نمایشی، نام خانوادگی و نام باشگاه را کامل وارد کنید.");
+   const {data:available,error:availabilityError}=await authClient.rpc("is_username_available",{p_username:username});if(availabilityError)throw new Error("بررسی نام کاربری انجام نشد؛ دوباره تلاش کنید.");if(!available)throw new Error("این نام کاربری قبلاً در باشگاه ثبت شده؛ یک نام کاربری دیگر انتخاب کن.");
    const {data,error}=await authClient.auth.signUp({email:authEmail(username),password,options:{data:{username,display_name:displayName,family_name:familyName,club_name:clubName}}});if(error)throw error;
    if(data.session)await authClient.auth.signOut();
    authModeSet("login");showAuth(data.session?"درخواست عضویت شما با موفقیت ثبت شد و اکنون در انتظار تأیید مربی است. پس از تأیید مربی می‌توانید وارد حساب شوید.":"درخواست عضویت شما ثبت شد. پس از تأیید ایمیل و تأیید مربی، امکان ورود به باشگاه فعال می‌شود.");return;
