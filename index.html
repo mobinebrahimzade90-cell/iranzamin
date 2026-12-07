@@ -368,7 +368,7 @@ body.auth-locked{overflow:hidden}body.auth-locked #authGate{display:flex}
 /* Supabase Auth */
 const SUPABASE_URL="https://uycpkpmcvdqlpjyjzyvp.supabase.co";
 const SUPABASE_KEY="sb_publishable_Z5hSxbV3W8xQExhGHqaNSQ_HUTD_c1b";
-const authClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let authClient=null;
 let PRIVATE_PROFILE=null,authMode="login",authBusy=false;
 const authEmail=username=>String(username||"").trim().toLowerCase()+"@members.iranzamin.com";
 function authModeSet(mode){
@@ -377,7 +377,7 @@ function authModeSet(mode){
  $("#authPassword").disabled=mode!=="signup";$("#authPassword").required=mode==="signup";$("#authLoginPassword").disabled=mode!=="login";$("#authLoginPassword").required=mode==="login";
  $("#authSubmit").textContent=mode==="signup"?"ساخت حساب و ورود":"ورود به باشگاه";$("#authError").textContent="";
 }
-function showAuth(message=""){document.body.classList.add("auth-locked");$("#authError").textContent=message;authModeSet(authMode)}
+function showAuth(message=""){document.body.classList.add("auth-locked");authModeSet(authMode);$("#authError").textContent=message}
 function hideAuth(){document.body.classList.remove("auth-locked");$("#authError").textContent=""}
 function authErrorText(error){const m=String(error?.message||"");if(/already registered|already exists|duplicate/i.test(m))return "این نام کاربری قبلاً ثبت شده است.";if(/Invalid login credentials/i.test(m))return "نام کاربری یا رمز عبور اشتباه است.";return "ورود انجام نشد. اطلاعات را بررسی کنید و دوباره تلاش کنید."}
 async function loadMember(user){
@@ -387,6 +387,8 @@ async function loadMember(user){
  PRIVATE_PROFILE=pr.data;S.name=card.data.display_name;S.club=card.data.club_name;S.belt=pr.data.belt_id;S.dan=pr.data.dan;save();hideAuth();render();history.replaceState(appSnapshot(),"","#app");
 }
 async function initAuth(){
+ if(!window.supabase?.createClient){showAuth("اتصال سامانه ورود برقرار نشد. صفحه را دوباره بارگذاری کنید.");return}
+ authClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  $("#authLoginTab").addEventListener("click",()=>authModeSet("login"));$("#authSignupTab").addEventListener("click",()=>authModeSet("signup"));
  $("#authBelt").addEventListener("change",()=>{const black=$("#authBelt").value==="black";$("#authDanWrap").classList.toggle("show",black);$("#authDan").required=black;if(!black)$("#authDan").value=""});
  $("#authForm").addEventListener("submit",submitAuth);authModeSet("login");showAuth();
