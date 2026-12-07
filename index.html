@@ -473,7 +473,7 @@ const views={
     </div>`;
   },
   profile(){
-    const md=(k,n,c)=>`<div class="card tilt medal">${medalSVG(c)}<b>${fa(S[k])}</b><span>${n}</span><div class="stp" style="margin-top:8px"><button data-m="${k}" data-d="-1" aria-label="کم">−</button><button data-m="${k}" data-d="1" aria-label="زیاد">+</button></div></div>`;
+    const md=(k,n,c)=>`<div class="card tilt medal">${medalSVG(c)}<b>${fa(S[k])}</b><span>${n}</span></div>`;
     return`<h1>کارنامه من</h1><p class="lead">کارت ورزشکار شما</p>
     <div class="card tilt ath"><div class="holo"></div><div class="l"><div><div class="cl">${S.club}</div><div class="nm">${S.name}</div></div>
       <div><span class="ch">کمربند ${belt(S.belt).n}</span><div style="font-size:13px;color:#b9c6f0;margin-top:8px">${fa(S.pts)} امتیاز · ${fa(S.g+S.s+S.b)} مدال</div><div class="bc"></div><div class="sn">TKD-${String(S.pts).padStart(4,"0")}-${(BELTS.findIndex(b=>b.id===S.belt)+1)}</div></div></div>
@@ -482,7 +482,7 @@ const views={
 
     <div class="head"><h2>امتیاز و مدال‌ها</h2></div>
     <div class="grid g2">
-      <div class="card tilt cn"><div class="lbl" style="margin:0">مجموع امتیاز</div><div class="score">${fa(S.pts)}</div><div class="stp" style="margin-top:10px"><button data-pt="-10" aria-label="۱۰ کم">−</button><button data-pt="10" aria-label="۱۰ زیاد">+</button></div></div>
+      <div class="card tilt cn"><div class="lbl" style="margin:0">مجموع امتیاز</div><div class="score">${fa(S.pts)}</div></div>
       <div class="grid g3">${md("g","طلا","#f5b400")}${md("s","نقره","#aab4c6")}${md("b","برنز","#c47a3c")}</div>
     </div>`;
   },
