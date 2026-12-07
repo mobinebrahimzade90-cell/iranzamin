@@ -498,7 +498,7 @@ const views={
   rank(){
     const r=[...RANKING].sort((a,b)=>b.p-a.p),mx=r[0]?r[0].p:1,cs=["var(--gold)","var(--silver)","var(--bronze)"];
     return`<h1>رده‌بندی</h1><p class="lead">بهترین‌های باشگاه بر اساس امتیاز</p>
-    <div class="card cn" style="padding-top:30px">${podium(r)}</div>
+    
     <div class="head"><h2>جدول کامل</h2><small>${fa(r.length)} نفر</small></div>
     ${r.map((x,i)=>`<div class="row" style="--c:${i<3?cs[i]:belt(x.b).c}"><div class="rank ${i<3?"m":""}" style="--c:${cs[i]||""}">${fa(i+1)}</div><div class="n">${x.n}<small>کمربند ${belt(x.b).n}</small><div class="mini"><b style="width:${x.p/mx*100}%"></b></div></div>${beltSVG(x.b,"bm")}<div class="pts">${STAR}${fa(x.p)}</div></div>`).join("")||emptyBox("هنوز رتبه‌ای ثبت نشده","")}`;
   },
