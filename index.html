@@ -654,6 +654,7 @@ function contentArray(key,beltId){return key==="terms"?(Array.isArray(TERMS[belt
 function contentSummary(key,x){return key==="notices"?(x.t||""):key==="terms"?(x[1]||""):key==="shop"?(x.d||""):key==="challenges"?(x.d||"چالش آموزشی"):key==="moves"?(x.b?("کمربند "+belt(x.b).n):""):(x.b?("کمربند "+belt(x.b).n):"")}
 function renderContentManager(key,beltId= "white",editIndex=null){
  if(!IS_ADMIN)return toast("دسترسی ندارید");
+ activeSheet={type:"contentManager",key,beltId,editIndex};
  const arr=contentArray(key,beltId),title=contentTitles[key]||"مدیریت محتوا";
  const rows=arr.map((x,i)=>{const name=key==="terms"?x[0]:key==="notices"?(x.k||"اطلاعیه")+" — "+(x.t||"").slice(0,42):x.n||"بدون عنوان";return `<div class="content-admin-row"><div class="meta"><b>${esc(name)}</b><small>${esc(contentSummary(key,x))}</small></div><div class="content-admin-actions"><button type="button" data-content-edit="${i}" data-content-key="${key}" data-content-belt="${beltId}">ویرایش</button><button type="button" class="del" data-content-delete="${i}" data-content-key="${key}" data-content-belt="${beltId}">حذف</button></div></div>`}).join("");
  const item=editIndex===null?null:arr[editIndex];
@@ -823,7 +824,7 @@ const sheets={
     return`<div class="fee-table"><div class="fee-line fee-head"><span>ماه</span><span>مبلغ بدهی</span></div>${records.map(item=>{const amount=Math.max(0,Number(item.amount)||0);return`<div class="fee-line"><b>${esc(item.month||"—")}</b><span>${fa(amount)} تومان</span></div>`}).join("")}<div class="fee-grand-total"><b>جمع کل</b><strong>${fa(grandTotal)} تومان</strong></div></div>`;
   },
   terms:()=>{const k=S.tb||S.belt;return`<div class="chips">${BELTS.map(b=>`<button data-tb="${b.id}" aria-pressed="${k===b.id}" style="--c:${b.c};--tc:${dark(b.id)?"#fff":"#111"}">${b.n}</button>`).join("")}</div>${(TERMS[k]||[]).map((t,i)=>`<div class="row" style="--c:${belt(k).c}"><div class="no">${fa(i+1)}</div><div class="n">${t[0]}</div><span style="color:var(--mute);font-weight:700">${t[1]}</span></div>`).join("")}`},
-  show:()=>`<div class="sh"><h2 id="sheetTitle">چالش‌های آموزشی</h2>${IS_ADMIN?'<button class="content-admin-btn" data-content-manage="challenges">＋ مدیریت و افزودن</button>':""}<button class="x" id="close" aria-label="بستن">${I("x")}</button></div>${CHALLENGES.length?CHALLENGES.map((x,i)=>`<div class="row" style="--c:var(--red)"><div class="no">${fa(i+1)}</div><div class="n">${esc(x.n)}<small>${esc(x.d||"")}</small></div></div>`).join(""):emptyBox("هنوز چالشی ثبت نشده است","چالش‌های آموزشی بعداً توسط مدیریت اضافه می‌شوند.")}`
+  show:()=>`${IS_ADMIN?'<div class="content-admin-head"><span>مدیریت محتوای مشترک</span><button class="content-admin-btn" data-content-manage="challenges">＋ مدیریت و افزودن</button></div>':""}${CHALLENGES.length?CHALLENGES.map((x,i)=>`<div class="row" style="--c:var(--red)"><div class="no">${fa(i+1)}</div><div class="n">${esc(x.n)}<small>${esc(x.d||"")}</small></div></div>`).join(""):emptyBox("هنوز چالشی ثبت نشده است","چالش‌های آموزشی بعداً توسط مدیریت اضافه می‌شوند.")}`
 };
 const titles={fee:"شهریه",terms:"اصطلاحات کمربندها",show:"چالش‌های آموزشی"};
 let cur=null,activeSheet=null,restoringHistory=false,sheetHistoryActive=false;
