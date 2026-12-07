@@ -459,7 +459,7 @@ async function loadMember(user){
  }
  STATE_KEY="dojang_"+user.id;S=Object.assign({},DEFAULT_STATE,readSavedState());
  const [pr,card,members,role]=await Promise.all([
-  authClient.from("member_profiles").select("username,belt_id,dan,fees").eq("user_id",user.id).single(),
+  authClient.from("member_profiles").select("user_id,username,belt_id,dan,fees").eq("user_id",user.id).single(),
   authClient.from("member_cards").select("display_name,club_name").eq("user_id",user.id).single(),
   authClient.from("member_cards").select("user_id,display_name,club_name").order("created_at",{ascending:true}),
   authClient.from("user_roles").select("role").eq("user_id",user.id).maybeSingle()
@@ -756,7 +756,7 @@ async function saveAdminMemberEdit(form){
  const userId=form.dataset.userId,kind=form.dataset.kind,member=ADMIN_MEMBERS.find(x=>x.user_id===userId);if(!member)return toast("هنرجو پیدا نشد");
  let beltId=member.belt_id||"white",fees=adminMemberDraftFees.map(x=>({...x}));
  if(kind==="belt")beltId=$("#adminEditBelt").value;
- else{const month=$("#adminFeeMonth").value,amount=Number($("#adminFeeAmount").value);if(!/^\\d{4}-\\d{2}$/.test(month)||!Number.isFinite(amount)||amount<0) return toast("ماه و مبلغ معتبر وارد کنید.");const idx=fees.findIndex(x=>x.month===month);const item={month,amount:Math.round(amount)};if(idx>=0)fees.splice(idx,1,item);else fees.push(item);fees.sort((a,b)=>a.month.localeCompare(b.month));}
+ else{const month=$("#adminFeeMonth").value,amount=Number($("#adminFeeAmount").value);if(month.length!==7||month[4]!=="-"||!/^\d{4}-\d{2}$/.test(month)||!Number.isFinite(amount)||amount<0) return toast("ماه و مبلغ معتبر وارد کنید.");const idx=fees.findIndex(x=>x.month===month);const item={month,amount:Math.round(amount)};if(idx>=0)fees.splice(idx,1,item);else fees.push(item);fees.sort((a,b)=>a.month.localeCompare(b.month));}
  try{const {error}=await authClient.rpc("admin_update_member_profile",{p_user_id:userId,p_belt_id:beltId,p_fees:fees});if(error)throw error;member.belt_id=beltId;member.fees=fees;if(userId===PRIVATE_PROFILE?.user_id){PRIVATE_PROFILE.belt_id=beltId;PRIVATE_PROFILE.fees=fees;S.belt=beltId;S.fees=fees;save();}toast(kind==="belt"?"کمربند هنرجو ذخیره شد":"شهریه ثبت شد");renderAdminMembers();if(kind==="fees"){adminMemberDraftFees=fees.map(x=>({...x}));renderAdminMemberEditor(userId,"fees")}else closeSheet();}catch(e){toast(e.message||"ذخیره اطلاعات انجام نشد")}
 }
 function closeProfileChooser(){const menu=$("#profilePopover");if(menu)menu.remove();$("#meBtn").setAttribute("aria-expanded","false");}
