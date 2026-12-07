@@ -372,12 +372,14 @@ body.auth-processing .auth-progress{display:flex}
 .admin-panel-tools{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0}
 .admin-panel-tools input,.admin-panel-tools select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit}
 .admin-section-title{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px;font-weight:950}
-.admin-person{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px;margin:8px 0;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
-.admin-person .person-info{min-width:0;display:flex;flex-direction:column;gap:5px}.admin-person small{color:var(--mute)}
+.admin-person{display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:10px;padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface);min-width:0}
+.admin-person .person-info{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}.admin-person .person-info b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.admin-person small{color:var(--mute)}
 .admin-actions{display:flex;gap:7px;flex:none}.admin-actions button{padding:8px 11px;border-radius:9px;font-weight:900;background:var(--bg);color:var(--ink)}
 .admin-actions .approve{background:rgba(31,160,90,.13);color:#16834a}.admin-actions .reject{background:rgba(225,29,56,.1);color:var(--red)}
 .admin-empty{padding:14px;color:var(--mute);text-align:center;border:1px dashed var(--line);border-radius:12px}
-@media(max-width:430px){.admin-person{align-items:flex-start;flex-direction:column}.admin-actions{width:100%}.admin-actions button{flex:1}}
+.admin-person-tools{display:flex;align-items:center;gap:7px;flex:none}.admin-shortcut{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font-weight:950;box-shadow:var(--sh1)}.admin-shortcut svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.admin-shortcut.money{font-size:20px;color:var(--green)}.admin-shortcut:hover{border-color:var(--red);background:var(--soft)}
+.admin-edit-form{display:grid;gap:13px}.admin-edit-form label{display:grid;gap:7px;color:var(--mute);font-size:12px;font-weight:900}.admin-edit-form input,.admin-edit-form select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}.admin-edit-form button{padding:13px;border-radius:12px;background:var(--red);color:#fff;font-weight:950}.admin-fee-list{display:grid;gap:7px;margin:12px 0}.admin-fee-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface);font-size:12px}.admin-fee-row button{padding:6px 9px;border-radius:8px;background:rgba(225,29,56,.1);color:var(--red);font-weight:900}
+@media(max-width:430px){.admin-person{flex-direction:row;align-items:center}.admin-person-tools{gap:5px}.admin-shortcut{width:39px;height:39px}.admin-actions{width:auto}.admin-actions button{flex:initial}}
 @media(max-width:430px){.auth-shell{padding:21px 17px;border-radius:23px}.auth-fields{grid-template-columns:1fr}.auth-field.full{grid-column:auto}.auth-top h1{font-size:24px}}
 @media(prefers-reduced-motion:no-preference){.auth-shell{animation:authRise .55s cubic-bezier(.2,.8,.2,1) both}@keyframes authRise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}}
 
@@ -435,7 +437,7 @@ body.auth-processing .auth-progress{display:flex}
 const SUPABASE_URL="https://uycpkpmcvdqlpjyjzyvp.supabase.co";
 const SUPABASE_KEY="sb_publishable_Z5hSxbV3W8xQExhGHqaNSQ_HUTD_c1b";
 let authClient=null;
-let PRIVATE_PROFILE=null,authMode="login",authBusy=false,IS_ADMIN=false,ADMIN_MEMBERS=[],ADMIN_REQUESTS=[],adminPanelOpen=false,adminPanelSection="members",adminQuery="",adminClub="";
+let PRIVATE_PROFILE=null,authMode="login",authBusy=false,IS_ADMIN=false,ADMIN_MEMBERS=[],ADMIN_REQUESTS=[],adminPanelOpen=false,adminPanelSection="members",adminQuery="",adminClub="",realtimeContentChannel=null,adminMemberDraftFees=[];
 const authEmail=username=>String(username||"").trim().toLowerCase()+"@members.iranzamin.com";
 function authModeSet(mode){
  authMode=mode;$("#authLoginTab").classList.toggle("active",mode==="login");$("#authSignupTab").classList.toggle("active",mode==="signup");
@@ -457,15 +459,15 @@ async function loadMember(user){
  }
  STATE_KEY="dojang_"+user.id;S=Object.assign({},DEFAULT_STATE,readSavedState());
  const [pr,card,members,role]=await Promise.all([
-  authClient.from("member_profiles").select("username,belt_id,dan").eq("user_id",user.id).single(),
+  authClient.from("member_profiles").select("username,belt_id,dan,fees").eq("user_id",user.id).single(),
   authClient.from("member_cards").select("display_name,club_name").eq("user_id",user.id).single(),
   authClient.from("member_cards").select("user_id,display_name,club_name").order("created_at",{ascending:true}),
   authClient.from("user_roles").select("role").eq("user_id",user.id).maybeSingle()
  ]);
  if(pr.error||card.error||members.error)throw new Error("اطلاعات حساب یا فهرست هنرجویان دریافت نشد. اتصال و دسترسی‌ها را بررسی کنید.");
  IS_ADMIN=!role.error&&role.data?.role==="admin";adminPanelOpen=false;
- try{await loadClubContent()}catch(contentError){console.warn("Club content could not be loaded",contentError);toast("محتوای مشترک دریافت نشد؛ اتصال را بررسی کنید.")}
- PRIVATE_PROFILE=pr.data;S.name=card.data.display_name;S.club=card.data.club_name;S.belt=pr.data.belt_id;S.dan=pr.data.dan;
+ try{await loadClubContent();subscribeClubContent()}catch(contentError){console.warn("Club content could not be loaded",contentError);toast("محتوای مشترک دریافت نشد؛ اتصال را بررسی کنید.")}
+ PRIVATE_PROFILE=pr.data;S.name=card.data.display_name;S.club=card.data.club_name;S.belt=pr.data.belt_id;S.dan=pr.data.dan;S.fees=Array.isArray(pr.data.fees)?pr.data.fees:[];
  RANKING=(members.data||[]).map(m=>({n:m.display_name,club:m.club_name,b:m.user_id===user.id?pr.data.belt_id:"white",p:m.user_id===user.id?S.pts:0,me:m.user_id===user.id}));
  save();hideAuth();render();history.replaceState(appSnapshot(),"","#app");
 }
@@ -480,7 +482,7 @@ async function initAuth(){
   if(data.session){await loadMember(data.session.user)}
   else{showAuth()}
  }catch(e){showAuth("بازیابی حساب انجام نشد. اتصال اینترنت را بررسی کنید.")}
- authClient.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT"){PRIVATE_PROFILE=null;IS_ADMIN=false;adminPanelOpen=false;showAuth()}});
+ authClient.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT"){if(realtimeContentChannel){authClient.removeChannel(realtimeContentChannel);realtimeContentChannel=null}PRIVATE_PROFILE=null;IS_ADMIN=false;adminPanelOpen=false;showAuth()}});
 }
 async function submitAuth(e){
  e.preventDefault();if(authBusy)return;const username=$("#authUsername").value.trim().toLowerCase(),password=authMode==="signup"?$("#authPassword").value:$("#authLoginPassword").value;
@@ -571,7 +573,7 @@ const dots=n=>`<span class="dots" title="سطح سختی">${[1,2,3,4,5].map(k=>`
 
 /* ---- حالت ---- */
 let STATE_KEY="dojang";
-const DEFAULT_STATE={club:"نام باشگاه",name:"نام هنرجو",belt:"white",pts:0,g:0,s:0,b:0,debt:0,tab:"home",sub:"moves",cat:"",completedMoves:[]};
+const DEFAULT_STATE={club:"نام باشگاه",name:"نام هنرجو",belt:"white",pts:0,g:0,s:0,b:0,debt:0,fees:[],tab:"home",sub:"moves",cat:"",completedMoves:[]};
 const readSavedState=()=>{try{const v=JSON.parse(localStorage.getItem(STATE_KEY)||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{}}catch(e){return {}}};
 let S=Object.assign({},DEFAULT_STATE,readSavedState());
 const save=()=>{try{localStorage.setItem(STATE_KEY,JSON.stringify(S))}catch(e){}};
@@ -640,7 +642,7 @@ function renderAdminMembers(){
  const list=ADMIN_MEMBERS.filter(x=>(!adminClub||x.club_name===adminClub)&&(!q||String(x.display_name||"").toLocaleLowerCase("fa").includes(q)||String(x.club_name||"").toLocaleLowerCase("fa").includes(q)));
  const count=$("#adminMemberCount");if(count)count.textContent=fa(list.length)+" هنرجو";
  const target=$("#adminMembersList");if(!target)return;
- target.innerHTML=list.length?list.map(x=>`<div class="admin-person"><div class="person-info"><b>${esc(x.display_name)}</b><small>${esc(x.club_name||"باشگاه ثبت نشده")}</small></div></div>`).join(""):emptyBox("هنرجویی پیدا نشد","فیلتر یا عبارت جستجو را تغییر دهید.");
+ target.innerHTML=list.length?list.map(x=>`<div class="admin-person"><div class="person-info"><b>${esc(x.display_name)}</b><small>${esc(x.club_name||"باشگاه ثبت نشده")} · ${esc(belt(x.belt_id||"white").n)}</small></div><div class="admin-person-tools"><button type="button" class="admin-shortcut" title="ویرایش کمربند" aria-label="ویرایش کمربند ${esc(x.display_name)}" data-admin-edit-belt="${x.user_id}"><svg viewBox="0 0 24 24"><path d="M3 9h18v6H3zM8 9v6m8-6v6"/></svg></button><button type="button" class="admin-shortcut money" title="مدیریت شهریه" aria-label="مدیریت شهریه ${esc(x.display_name)}" data-admin-edit-fees="${x.user_id}">₮</button></div></div>`).join(""):emptyBox("هنرجویی پیدا نشد","فیلتر یا عبارت جستجو را تغییر دهید.");
 }
 function adminPanelHTML(){
  const clubs=[...new Set(ADMIN_MEMBERS.map(x=>x.club_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fa"));
@@ -684,6 +686,14 @@ async function loadClubContent(){
  if(c.terms&&typeof c.terms==="object")for(const b of BELTS)if(Array.isArray(c.terms[b.id]))TERMS[b.id]=c.terms[b.id];
  for(const b of BELTS)if(!Array.isArray(TERMS[b.id]))TERMS[b.id]=[];
 }
+function subscribeClubContent(){
+ if(!authClient)return;
+ if(realtimeContentChannel)authClient.removeChannel(realtimeContentChannel);
+ realtimeContentChannel=authClient.channel("club-content-live")
+  .on("postgres_changes",{event:"*",schema:"public",table:"club_content",filter:"content_key=eq.main"},async()=>{
+   try{await loadClubContent();if(activeSheet?.type==="sheet"&&cur)openSheet(cur);else if(!activeSheet)render(1)}catch(e){console.warn("Shared content refresh failed",e)}
+  }).subscribe();
+}
 async function saveContentItem(key,beltId,index){
  if(!IS_ADMIN)return toast("دسترسی ندارید");
  const val=id=>document.getElementById(id)?.value?.trim()||"";
@@ -723,12 +733,31 @@ async function saveContentItem(key,beltId,index){
 
 async function loadAdminData(){
  if(!IS_ADMIN)throw new Error("دسترسی ادمین ندارید.");
- const [members,requests]=await Promise.all([
+ const [members,requests,profiles]=await Promise.all([
   authClient.from("member_cards").select("user_id,display_name,club_name").order("display_name",{ascending:true}),
-  authClient.from("membership_requests").select("user_id,username,display_name,club_name,created_at").eq("status","pending").order("created_at",{ascending:true})
+  authClient.from("membership_requests").select("user_id,username,display_name,club_name,created_at").eq("status","pending").order("created_at",{ascending:true}),
+  authClient.from("member_profiles").select("user_id,belt_id,dan,fees")
  ]);
- if(members.error||requests.error)throw new Error("دریافت اطلاعات پنل مدیریت انجام نشد.");
- ADMIN_MEMBERS=members.data||[];ADMIN_REQUESTS=requests.data||[];
+ if(members.error||requests.error||profiles.error)throw new Error("دریافت اطلاعات پنل مدیریت انجام نشد.");
+ const profileMap=new Map((profiles.data||[]).map(p=>[p.user_id,p]));
+ ADMIN_MEMBERS=(members.data||[]).map(m=>({...m,...(profileMap.get(m.user_id)||{}),fees:Array.isArray(profileMap.get(m.user_id)?.fees)?profileMap.get(m.user_id).fees:[]}));ADMIN_REQUESTS=requests.data||[];
+}
+function renderAdminMemberEditor(userId,kind){
+ const member=ADMIN_MEMBERS.find(x=>x.user_id===userId);if(!member)return toast("هنرجو پیدا نشد");
+ activeSheet={type:"adminMemberEditor",userId,kind};
+ const isBelt=kind==="belt",fees=adminMemberDraftFees;
+ const feeRows=fees.length?fees.map((f,i)=>`<div class="admin-fee-row"><span><b>${esc(f.month||"—")}</b> · ${fa(Number(f.amount)||0)} تومان</span><button type="button" data-admin-fee-remove="${i}" data-admin-user="${userId}">حذف</button></div>`).join(""):'<div class="admin-empty">هنوز شهریه‌ای ثبت نشده است.</div>';
+ $("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">${isBelt?"تنظیم کمربند":"مدیریت شهریه"} · ${esc(member.display_name)}</h2><button class="x" id="close" aria-label="بستن">${I("x")}</button></div>${isBelt?`<form id="adminMemberEditForm" class="admin-edit-form" data-user-id="${userId}" data-kind="belt"><label>کمربند هنرجو<select id="adminEditBelt">${BELTS.map(b=>`<option value="${b.id}" ${(member.belt_id||"white")===b.id?"selected":""}>${b.n}</option>`).join("")}</select></label><button type="submit">ذخیره کمربند</button></form>`:`<div class="private-title">شهریه‌های ثبت‌شده</div><div class="admin-fee-list">${feeRows}</div><form id="adminMemberEditForm" class="admin-edit-form" data-user-id="${userId}" data-kind="fees"><label>ماه شهریه<input id="adminFeeMonth" type="month" required></label><label>مبلغ شهریه (تومان)<input id="adminFeeAmount" type="number" min="0" max="1000000000" step="1000" inputmode="numeric" placeholder="مثلاً ۵۰۰۰۰۰" required></label><button type="submit">ثبت ماه و مبلغ</button></form>`}`;
+ if(!$("#veil").classList.contains("on")){showVeil();recordAppStep();}
+}
+function openAdminMemberEditor(userId,kind){const member=ADMIN_MEMBERS.find(x=>x.user_id===userId);if(!member)return toast("هنرجو پیدا نشد");adminMemberDraftFees=(member.fees||[]).map(x=>({...x}));renderAdminMemberEditor(userId,kind)}
+async function saveAdminMemberEdit(form){
+ if(!IS_ADMIN)return toast("دسترسی مدیریت ندارید");
+ const userId=form.dataset.userId,kind=form.dataset.kind,member=ADMIN_MEMBERS.find(x=>x.user_id===userId);if(!member)return toast("هنرجو پیدا نشد");
+ let beltId=member.belt_id||"white",fees=adminMemberDraftFees.map(x=>({...x}));
+ if(kind==="belt")beltId=$("#adminEditBelt").value;
+ else{const month=$("#adminFeeMonth").value,amount=Number($("#adminFeeAmount").value);if(!/^\\d{4}-\\d{2}$/.test(month)||!Number.isFinite(amount)||amount<0) return toast("ماه و مبلغ معتبر وارد کنید.");const idx=fees.findIndex(x=>x.month===month);const item={month,amount:Math.round(amount)};if(idx>=0)fees.splice(idx,1,item);else fees.push(item);fees.sort((a,b)=>a.month.localeCompare(b.month));}
+ try{const {error}=await authClient.rpc("admin_update_member_profile",{p_user_id:userId,p_belt_id:beltId,p_fees:fees});if(error)throw error;member.belt_id=beltId;member.fees=fees;if(userId===PRIVATE_PROFILE?.user_id){PRIVATE_PROFILE.belt_id=beltId;PRIVATE_PROFILE.fees=fees;S.belt=beltId;S.fees=fees;save();}toast(kind==="belt"?"کمربند هنرجو ذخیره شد":"شهریه ثبت شد");renderAdminMembers();if(kind==="fees"){adminMemberDraftFees=fees.map(x=>({...x}));renderAdminMemberEditor(userId,"fees")}else closeSheet();}catch(e){toast(e.message||"ذخیره اطلاعات انجام نشد")}
 }
 function closeProfileChooser(){const menu=$("#profilePopover");if(menu)menu.remove();$("#meBtn").setAttribute("aria-expanded","false");}
 function openProfileChooser(){
@@ -854,6 +883,9 @@ document.addEventListener("click",e=>{
    if(d.adminSection){adminPanelSection=d.adminSection;render(1);recordAppStep();if(adminPanelSection==="members")renderAdminMembers();return}
    if(d.adminBack){adminPanelOpen=false;S.tab="profile";render();recordAppStep();return}
    if(d.adminReviewUser){reviewMembership(d.adminReviewUser,d.adminApproved==="true");return}
+   if(d.adminEditBelt){openAdminMemberEditor(d.adminEditBelt,"belt");return}
+   if(d.adminEditFees){openAdminMemberEditor(d.adminEditFees,"fees");return}
+   if(d.adminFeeRemove!==undefined){const i=+d.adminFeeRemove;adminMemberDraftFees.splice(i,1);renderAdminMemberEditor(d.adminUser,"fees");return}
 
   if(d.contentManage){renderContentManager(d.contentManage,d.contentBelt||"white");return}
   if(d.contentAdd){renderContentManager(d.contentAdd,d.contentBelt||"white",-1);return}
@@ -893,7 +925,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#profilePopover"
 document.addEventListener("pointerup",()=>$("#noticeTicker")?.classList.remove("is-paused"));
 document.addEventListener("pointercancel",()=>$("#noticeTicker")?.classList.remove("is-paused"));
 document.addEventListener("keydown",e=>{if($("#veil").classList.contains("on")&&e.key==="Escape"){e.preventDefault();closeSheet();return;}if($("#veil").classList.contains("on")&&e.key==="Tab"){const f=[...$("#sheet").querySelectorAll("button:not([disabled]),input:not([disabled]),a[href]")];if(!f.length){e.preventDefault();$("#sheet").focus();return;}const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}const tab=e.target.closest("#tabs [role=tab]");if(tab&&["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();const all=[...$("#tabs").querySelectorAll("[role=tab]")],i=all.indexOf(tab);const next=e.key==="Home"?0:e.key==="End"?all.length-1:e.key==="ArrowLeft"?(i+1)%all.length:(i-1+all.length)%all.length;all[next].click();$("#tab-"+TABS[next][0]).focus()}});
-document.addEventListener("submit",e=>{const form=e.target.closest("#contentEditForm");if(!form)return;e.preventDefault();saveContentItem(form.dataset.contentKey,form.dataset.contentBelt||"white",form.dataset.contentIndex===""||+form.dataset.contentIndex<0?null:+form.dataset.contentIndex)});
+document.addEventListener("submit",e=>{const adminForm=e.target.closest("#adminMemberEditForm");if(adminForm){e.preventDefault();saveAdminMemberEdit(adminForm);return}const form=e.target.closest("#contentEditForm");if(!form)return;e.preventDefault();saveContentItem(form.dataset.contentKey,form.dataset.contentBelt||"white",form.dataset.contentIndex===""||+form.dataset.contentIndex<0?null:+form.dataset.contentIndex)});
 document.addEventListener("change",e=>{const i=e.target.dataset.moveDone;if(i===undefined)return;const n=+i;S.completedMoves=S.completedMoves||[];if(e.target.checked){if(!S.completedMoves.includes(n))S.completedMoves.push(n)}else S.completedMoves=S.completedMoves.filter(x=>x!==n);save();toast(e.target.checked?"انجام حرکت ثبت شد":"ثبت انجام حرکت برداشته شد")});
 
 /* اثر سه‌بعدی و درخشش هولوگرافیک هنگام هاور */
