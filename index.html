@@ -376,6 +376,7 @@ const TIP="پیش از هر ضربه، زانوی پای تکیه‌گاه را 
 /* ================================================================== */
 
 const $=s=>document.querySelector(s), fa=n=>Number(n).toLocaleString("fa-IR");
+const esc=v=>String(v??"").replace(/[&<>"\']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","\\'":"&#39;"}[c]));
 const belt=id=>BELTS.find(x=>x.id===id)||BELTS[0];
 const dark=id=>["black","blue","red","green"].includes(id);
 const lvl=p=>Math.min(5,Math.max(1,Math.ceil(p/18)));
@@ -405,14 +406,21 @@ const TRI=`<div class="tri"><div><i></i><i></i><i></i></div><div><span class="br
 const dots=n=>`<span class="dots" title="سطح سختی">${[1,2,3,4,5].map(k=>`<i class="${k<=n?"on":""}"></i>`).join("")}</span>`;
 
 /* ---- حالت ---- */
-let S=Object.assign({club:"نام باشگاه",name:"نام هنرجو",belt:"white",pts:0,g:0,s:0,b:0,debt:0,tab:"home",sub:"moves",cat:"",completedMoves:[]},
-  JSON.parse(localStorage.getItem("dojang")||"{}"));
+const readSavedState=()=>{try{const v=JSON.parse(localStorage.getItem("dojang")||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{}}catch(e){return {}}};
+let S=Object.assign({club:"نام باشگاه",name:"نام هنرجو",belt:"white",pts:0,g:0,s:0,b:0,debt:0,tab:"home",sub:"moves",cat:"",completedMoves:[]},readSavedState());
 const save=()=>{try{localStorage.setItem("dojang",JSON.stringify(S))}catch(e){}};
+if(!["home","learn","rank","shop","profile"].includes(S.tab))S.tab="home";
+if(!["moves","forms","terms"].includes(S.sub))S.sub="moves";
+if(!BELTS.some(x=>x.id===S.belt))S.belt="white";
+if(!Array.isArray(S.completedMoves))S.completedMoves=[];
+for(const k of ["pts","g","s","b","debt"]){const v=Number(S[k]);S[k]=Number.isFinite(v)?Math.max(0,v):0;}
+S.club=String(S.club??"نام باشگاه");S.name=String(S.name??"نام هنرجو");
 let tt;const toast=m=>{const t=$("#toast");t.firstElementChild.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1500)};
 const TABS=[["home","خانه","home"],["learn","آموزش","book"],["rank","رده‌بندی","cup"],["shop","تجهیزات","bag"]];
 
 function chrome(){
-  $("#tabs").innerHTML=TABS.map(([k,n,ic])=>`<button class="tab" role="tab" data-tab="${k}" aria-selected="${S.tab===k}">${I(ic)}${n}</button>`).join("");
+  $("#tabs").innerHTML=TABS.map(([k,n,ic])=>`<button class="tab" id="tab-${k}" role="tab" data-tab="${k}" aria-controls="view" tabindex="${S.tab===k?0:-1}" aria-selected="${S.tab===k}">${I(ic)}${n}</button>`).join("");
+  $("#view").setAttribute("aria-labelledby","tab-"+S.tab);
   document.documentElement.style.setProperty("--belt",belt(S.belt).c);
   $("#subWrap").innerHTML=S.tab==="learn"?`<div class="learn-tabs"><button data-sub="moves" aria-pressed="${S.sub==="moves"}">حرکات</button><button data-sub="forms" aria-pressed="${S.sub==="forms"}">فرم‌ها</button><button data-sub="terms" aria-pressed="${S.sub==="terms"}">اصطلاحات</button></div>`:"";
   $("#feeBtn").classList.toggle("hot",S.debt>0);
@@ -435,7 +443,7 @@ function shopHTML(q=""){
 }
 function podium(list){
   const top=list.slice(0,3),cs=["var(--gold)","var(--silver)","var(--bronze)"],hs=[124,88,64];
-  return`<div class="podium">${[1,0,2].filter(i=>top[i]).map(k=>{const x=top[k];return`<div class="pod p${k+1}" style="--c:${cs[k]}">${k===0?crown:""}<div class="av" style="--bc:${belt(x.b).c};color:${dark(x.b)?"#fff":"#111"}">${x.n.trim()[0]}</div><span>${x.n}</span><small>${fa(x.p)} امتیاز</small><div class="blk" style="height:${hs[k]}px">${fa(k+1)}</div></div>`}).join("")}</div>`;
+  return`<div class="podium">${[1,0,2].filter(i=>top[i]).map(k=>{const x=top[k];return`<div class="pod p${k+1}" style="--c:${cs[k]}">${k===0?crown:""}<div class="av" style="--bc:${belt(x.b).c};color:${dark(x.b)?"#fff":"#111"}">${esc(String(x.n).trim().slice(0,1))}</div><span>${esc(x.n)}</span><small>${fa(x.p)} امتیاز</small><div class="blk" style="height:${hs[k]}px">${fa(k+1)}</div></div>`}).join("")}</div>`;
 }
 const allRank=()=>[...RANKING,{n:S.name,b:S.belt,p:S.pts,me:1}].sort((a,b)=>b.p-a.p);
 function formCards(arr,q=""){const term=q.trim().toLocaleLowerCase("fa");const numberTerm=term.replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));const list=arr.map((x,i)=>({x,i})).filter(({x,i})=>!term||String(i+1).includes(numberTerm)||x.n.toLocaleLowerCase("fa").includes(term));const count=$("#formCount");if(count)count.textContent=fa(list.length)+" فرم";return list.length?list.map(({x,i})=>`<button class="form-tile" data-form-detail="${i}"><span class="num">${fa(i+1)}</span><b>${x.n}</b></button>`).join(""):emptyBox("فرمی پیدا نشد","شماره یا نام دیگری را جستجو کنید.");}
@@ -464,7 +472,7 @@ const views={
   home(){
     const all=allRank();
     const tile=(a,t,labels,c,n)=>`<button class="card tilt quick" ${a} style="--c:${c}"><div class="ic">${I(t)}</div><div class="tx"><b>${labels[0]}</b><span>${labels[1]}</span></div><div class="nb">${fa(n)}</div>${I("chev","ch")}</button>`;
-    return `<section class="hero home-hero"><div class="rings"></div>${TAEGEUK}<div class="ghost">تکواندو</div>${TRI}<i class="k k1"></i><i class="k k2"></i><i class="k k3"></i><i class="k k4"></i><div class="ruler"></div><div class="hi in">${S.club}</div><h1 class="in">${S.name}</h1><div class="in"><span class="pill">${beltSVG(S.belt)}کمربند ${belt(S.belt).n}</span></div></section>
+    return `<section class="hero home-hero"><div class="rings"></div>${TAEGEUK}<div class="ghost">تکواندو</div>${TRI}<i class="k k1"></i><i class="k k2"></i><i class="k k3"></i><i class="k k4"></i><div class="ruler"></div><div class="hi in">${esc(S.club)}</div><h1 class="in">${esc(S.name)}</h1><div class="in"><span class="pill">${beltSVG(S.belt)}کمربند ${belt(S.belt).n}</span></div></section>
     <div class="ticker" id="noticeTicker"><button class="lab" id="noticeOpen" type="button">اطلاعیه</button><div class="mask"><div class="trk">${[1,2].map(()=>NEWS.map(n=>`<span>${n.d} ${n.m} — ${n.t}</span>`).join("")).join("")}</div></div></div>
     <div class="grid g2" style="margin-top:14px"><div class="card cn"><h2 style="margin-bottom:8px">سکوی برترها</h2>${podium(all).replace('class="podium"','class="podium compact"')}</div></div>
     <div class="head"><h2>دسترسی سریع</h2></div><div class="grid g2">
@@ -478,7 +486,7 @@ const views={
   profile(){
     const md=(k,n,c)=>`<div class="card tilt medal">${medalSVG(c)}<b>${fa(S[k])}</b><span>${n}</span></div>`;
     return`<h1>کارنامه من</h1><p class="lead">کارت ورزشکار شما</p>
-    <div class="card tilt ath"><div class="holo"></div><div class="l"><div><div class="cl">${S.club}</div><div class="nm">${S.name}</div></div>
+    <div class="card tilt ath"><div class="holo"></div><div class="l"><div><div class="cl">${esc(S.club)}</div><div class="nm">${esc(S.name)}</div></div>
       <div><span class="ch">کمربند ${belt(S.belt).n}</span><div style="font-size:13px;color:#b9c6f0;margin-top:8px">${fa(S.pts)} امتیاز · ${fa(S.g+S.s+S.b)} مدال</div><div class="bc"></div><div class="sn">TKD-${String(S.pts).padStart(4,"0")}-${(BELTS.findIndex(b=>b.id===S.belt)+1)}</div></div></div>
       <div class="r">${TAEGEUK}${beltSVG(S.belt,"bt")}</div></div>
 
@@ -545,7 +553,7 @@ let lockedScrollY=0,bodyScrollStyles=null;
 function showVeil(){if(!$("#veil").classList.contains("on")){lockedScrollY=window.scrollY||window.pageYOffset;bodyScrollStyles={position:document.body.style.position,top:document.body.style.top,left:document.body.style.left,right:document.body.style.right,width:document.body.style.width,overflow:document.body.style.overflow};document.body.style.position="fixed";document.body.style.top=`-${lockedScrollY}px`;document.body.style.left="0";document.body.style.right="0";document.body.style.width="100%";document.body.style.overflow="hidden";}$("#veil").classList.add("on")}
 const closeSheet=()=>{if(!restoringHistory&&activeSheet){history.back();return;}$("#veil").classList.remove("on");if(bodyScrollStyles){Object.assign(document.body.style,bodyScrollStyles);bodyScrollStyles=null;window.scrollTo(0,lockedScrollY)}cur=null;activeSheet=null};
 function openNotices(){activeSheet={type:"notices"};$("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">همه اطلاعیه‌ها</h2><button class="x" id="close" aria-label="بستن">${I("x")}</button></div><div class="notice-list">${NEWS.map(n=>`<div class="notice-item"><div class="notice-date">${n.d}<br>${n.m}</div><div><small style="color:${n.c};font-weight:900">${n.k}</small><p>${n.t}</p></div></div>`).join("")}</div>`;showVeil();recordAppStep()}
-function openMoveList(id,dan){activeSheet={type:"moves",id,dan:dan||null};const items=MOVES.map((m,i)=>({m,i})).filter(x=>x.m.b===id);$("#sheet").innerHTML=`<div class="sh"><h2>${id==="black"?"کمربند مشکی — دان "+fa(dan):"کمربند "+belt(id).n}</h2><button class="x" id="close">${I("x")}</button></div>${id==="black"?'<div class="dan-list">'+Array.from({length:9},(_,i)=>`<button data-dan="${i+1}">دان ${fa(i+1)}</button>`).join("")+'</div>':""}<div class="notice-list">${items.length?items.map(({m,i})=>`<button class="row" data-move-detail="${i}"><div class="no">${fa(i+1)}</div><div class="n">${m.n}</div>${I("chev")}</button>`).join(""):emptyBox("محتوای این دان در حال تکمیل است","تکنیک‌های اختصاصی هنوز ثبت نشده‌اند.")}</div>`;showVeil();recordAppStep()}
+function openMoveList(id,dan){activeSheet={type:"moves",id,dan:dan||null};const items=MOVES.map((m,i)=>({m,i})).filter(x=>x.m.b===id&&(!dan||x.m.dan===dan));const heading=id==="black"?(dan?`کمربند مشکی — دان ${fa(dan)}`:"کمربند مشکی`):`کمربند ${belt(id).n}`;$("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">${heading}</h2><button class="x" id="close">${I("x")}</button></div>${id==="black"?'<div class="dan-list">'+Array.from({length:9},(_,i)=>`<button data-dan="${i+1}">دان ${fa(i+1)}</button>`).join("")+'</div>':""}<div class="notice-list">${items.length?items.map(({m,i})=>`<button class="row" data-move-detail="${i}"><div class="no">${fa(i+1)}</div><div class="n">${m.n}</div>${I("chev")}</button>`).join(""):emptyBox("محتوای این دان در حال تکمیل است","تکنیک‌های اختصاصی هنوز ثبت نشده‌اند.")}</div>`;showVeil();recordAppStep()}
 function openMoveDetail(i){activeSheet={type:"moveDetail",i};const m=MOVES[i],d=MOVE_DETAILS[i],done=(S.completedMoves||[]).includes(i);$("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">${m.n}</h2><button class="x" id="close">${I("x")}</button></div><div class="detail-block"><b>نام حرکت</b><p>${m.n}</p></div><div class="detail-block"><b>نحوه اجرا</b><p>${d.how}</p></div><label class="done-row"><input type="checkbox" data-move-done="${i}" ${done?"checked":""}> حرکت را اجرا کردم</label><small>ثبت انجام حرکت ذخیره می‌شود؛ امتیازدهی بعداً از پنل مدیریت تنظیم خواهد شد.</small>`;showVeil();recordAppStep()}
 function openFormDetail(i){activeSheet={type:"formDetail",i};const f=FORMS[i],d=FORM_DETAILS[i];$("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">${f.n}</h2><button class="x" id="close">${I("x")}</button></div><div class="symbol"><b>نماد و مفهوم فرم</b><p>${d.symbol}</p></div><div class="detail-block"><b>نحوه اجرا</b><p>${d.how}</p></div><small>ترتیب دقیق تکنیک‌ها را مطابق الگوی رسمی و آموزش مربی دنبال کنید.</small>`;showVeil();recordAppStep()}
 
@@ -569,7 +577,7 @@ document.addEventListener("click",e=>{
   if(d.moveDetail!==undefined)return openMoveDetail(+d.moveDetail);
   if(d.formDetail!==undefined)return openFormDetail(+d.formDetail);
   if(d.termBelt){S.tb=d.termBelt;save();return render(1)}
-  if(d.tb){S.tb=d.tb;return openSheet("terms")}
+  if(d.tb){S.tb=d.tb;save();return openSheet("terms")}
 });
 document.addEventListener("pointerup",()=>$("#noticeTicker")?.classList.remove("is-paused"));
 document.addEventListener("pointercancel",()=>$("#noticeTicker")?.classList.remove("is-paused"));
