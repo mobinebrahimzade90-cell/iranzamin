@@ -380,6 +380,22 @@ body.auth-processing .auth-progress{display:flex}
 @media(max-width:430px){.admin-person{align-items:flex-start;flex-direction:column}.admin-actions{width:100%}.admin-actions button{flex:1}}
 @media(max-width:430px){.auth-shell{padding:21px 17px;border-radius:23px}.auth-fields{grid-template-columns:1fr}.auth-field.full{grid-column:auto}.auth-top h1{font-size:24px}}
 @media(prefers-reduced-motion:no-preference){.auth-shell{animation:authRise .55s cubic-bezier(.2,.8,.2,1) both}@keyframes authRise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}}
+
+/* Admin shared-content tools */
+.content-admin-btn{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:10px;background:var(--navy);color:#fff;font-size:12px;font-weight:900;box-shadow:var(--sh1)}
+.content-admin-btn:hover{background:var(--red)}
+.content-admin-row{display:flex;align-items:center;gap:8px;justify-content:space-between;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--card);margin:8px 0}
+.content-admin-row .meta{min-width:0;flex:1}.content-admin-row b{display:block}.content-admin-row small{display:block;color:var(--mute);font-size:11px}
+.content-admin-actions{display:flex;gap:6px;flex:none}.content-admin-actions button{padding:7px 9px;border-radius:9px;font-size:12px;font-weight:900;background:var(--bg)}
+.content-admin-actions .del{color:var(--red)}
+.content-admin-form{display:grid;gap:12px;padding:4px 0}
+.content-admin-form label{display:grid;gap:5px;font-size:12px;font-weight:900;color:var(--mute)}
+.content-admin-form input,.content-admin-form textarea,.content-admin-form select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px}
+.content-admin-form textarea{min-height:90px;resize:vertical}
+.content-admin-save{padding:12px;border-radius:12px;background:var(--red);color:#fff;font-weight:900}
+.content-admin-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 14px}
+.content-admin-head h3{font-size:16px;font-weight:900}
+
 </style>
 </head>
 <body class="auth-loading">
@@ -448,6 +464,7 @@ async function loadMember(user){
  ]);
  if(pr.error||card.error||members.error)throw new Error("اطلاعات حساب یا فهرست هنرجویان دریافت نشد. اتصال و دسترسی‌ها را بررسی کنید.");
  IS_ADMIN=!role.error&&role.data?.role==="admin";adminPanelOpen=false;
+ try{await loadClubContent()}catch(contentError){console.warn("Club content could not be loaded",contentError);toast("محتوای مشترک دریافت نشد؛ اتصال را بررسی کنید.")}
  PRIVATE_PROFILE=pr.data;S.name=card.data.display_name;S.club=card.data.club_name;S.belt=pr.data.belt_id;S.dan=pr.data.dan;
  RANKING=(members.data||[]).map(m=>({n:m.display_name,club:m.club_name,b:m.user_id===user.id?pr.data.belt_id:"white",p:m.user_id===user.id?S.pts:0,me:m.user_id===user.id}));
  save();hideAuth();render();history.replaceState(appSnapshot(),"","#app");
@@ -633,6 +650,69 @@ function adminPanelHTML(){
  const requestsView=`<div class="admin-section-title"><span>درخواست‌های عضویت</span><small>${fa(ADMIN_REQUESTS.length)} درخواست</small></div>${ADMIN_REQUESTS.length?ADMIN_REQUESTS.map(x=>`<div class="admin-person"><div class="person-info"><b>${esc(x.display_name)}</b><small>@${esc(x.username)} · ${esc(x.club_name)}</small></div><div class="admin-actions"><button class="approve" type="button" data-admin-review-user="${x.user_id}" data-admin-approved="true">تأیید</button><button class="reject" type="button" data-admin-review-user="${x.user_id}" data-admin-approved="false">رد</button></div></div>`).join(""):'<div class="admin-empty">درخواست عضویت در انتظار بررسی وجود ندارد.</div>'}`;
  return `<section class="admin-panel"><button type="button" class="admin-back" data-admin-back>← بازگشت به انتخاب پروفایل</button><div class="admin-panel-head"><div><h1>پنل ادمین</h1><p class="lead">مدیریت هنرجویان و درخواست‌های عضویت</p></div></div><div class="admin-switch"><button type="button" data-admin-section="members" aria-pressed="${adminPanelSection==="members"}">هنرجوها</button><button type="button" data-admin-section="requests" aria-pressed="${adminPanelSection==="requests"}">درخواست عضویت <span>(${fa(ADMIN_REQUESTS.length)})</span></button></div>${adminPanelSection==="members"?membersView:requestsView}</section>`;
 }
+
+const contentTitles={notices:"اطلاعیه‌ها",moves:"حرکات",forms:"فرم‌ها",terms:"اصطلاحات",shop:"تجهیزات"};
+function contentArray(key,beltId){return key==="terms"?(TERMS[beltId]||[]):({notices:NEWS,moves:MOVES,forms:FORMS,shop:SHOP}[key]||[])}
+function contentSummary(key,x){return key==="notices"?(x.t||""):key==="terms"?(x[1]||""):key==="shop"?(x.d||""):key==="moves"?(x.b?("کمربند "+belt(x.b).n):""):(x.b?("کمربند "+belt(x.b).n):"")}
+function renderContentManager(key,beltId= "white",editIndex=null){
+ if(!IS_ADMIN)return toast("دسترسی ندارید");
+ const arr=contentArray(key,beltId),title=contentTitles[key]||"مدیریت محتوا";
+ const rows=arr.map((x,i)=>{const name=key==="terms"?x[0]:key==="notices"?(x.k||"اطلاعیه")+" — "+(x.t||"").slice(0,42):x.n||"بدون عنوان";return `<div class="content-admin-row"><div class="meta"><b>${esc(name)}</b><small>${esc(contentSummary(key,x))}</small></div><div class="content-admin-actions"><button type="button" data-content-edit="${i}" data-content-key="${key}" data-content-belt="${beltId}">ویرایش</button><button type="button" class="del" data-content-delete="${i}" data-content-key="${key}" data-content-belt="${beltId}">حذف</button></div></div>`}).join("");
+ const item=editIndex===null?null:arr[editIndex];
+ let fields="";
+ if(key==="notices")fields=`<label>عنوان کوتاه<input id="ceTitle" maxlength="60" value="${esc(item?.k||"اطلاعیه")}" required></label><label>متن اطلاعیه<textarea id="ceBody" maxlength="500" required>${esc(item?.t||"")}</textarea></label><label>دسته‌بندی<input id="ceCategory" maxlength="30" value="${esc(item?.category||"باشگاه")}" ></label>`;
+ if(key==="moves"||key==="forms")fields=`<label>نام مورد<input id="ceTitle" maxlength="90" value="${esc(item?.n||"")}" required></label><label>امتیاز<input id="cePoints" type="number" min="0" max="1000" value="${Number(item?.p)||0}"></label><label>کمربند<select id="ceBelt">${BELTS.map(b=>`<option value="${b.id}" ${(item?.b||"white")===b.id?"selected":""}> ${b.n}</option>`).join("")}</select></label>${key==="moves"?`<label>توضیح نمایش‌داده‌شده<textarea id="ceBody" maxlength="600">${esc(MOVE_DETAILS[editIndex]?.how||"")}</textarea></label>`:`<label>مفهوم فرم<textarea id="ceSymbol" maxlength="400">${esc(FORM_DETAILS[editIndex]?.symbol||"")}</textarea></label><label>توضیح فرم<textarea id="ceBody" maxlength="600">${esc(FORM_DETAILS[editIndex]?.how||"")}</textarea></label>`}`;
+ if(key==="terms")fields=`<label>واژه<input id="ceTitle" maxlength="60" value="${esc(item?.[0]||"")}" required></label><label>معنی<textarea id="ceBody" maxlength="240" required>${esc(item?.[1]||"")}</textarea></label>`;
+ if(key==="shop")fields=`<label>نام محصول<input id="ceTitle" maxlength="90" value="${esc(item?.n||"")}" required></label><label>قیمت (تومان)<input id="cePoints" type="number" min="0" max="1000000000" value="${Number(item?.p)||0}"></label><label>دسته‌بندی<input id="ceCategory" maxlength="40" value="${esc(item?.c||"")}" ></label><label>توضیح<textarea id="ceBody" maxlength="500">${esc(item?.d||"")}</textarea></label><label>نشانی تصویر<input id="ceImage" type="url" maxlength="500" value="${esc(item?.img||"")}" placeholder="https://..."></label>`;
+ $("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">مدیریت ${title}</h2><button class="x" id="close" aria-label="بستن">${I("x")}</button></div>${key==="terms"?`<label class="content-admin-form">کمربند<select id="ceBeltFilter" data-content-belt-filter>${BELTS.map(b=>`<option value="${b.id}" ${b.id===beltId?"selected":""}>${b.n}</option>`).join("")}</select></label>`:""}<div class="content-admin-head"><h3>${editIndex===null?"فهرست موارد":"ویرایش مورد"}</h3>${editIndex===null?'<button class="content-admin-btn" data-content-add="'+key+'" data-content-belt="'+beltId+'">＋ افزودن</button>':'<button class="content-admin-btn" data-content-cancel="'+key+'" data-content-belt="'+beltId+'">بازگشت به فهرست</button>'}</div>${editIndex===null?(rows||emptyBox("هنوز موردی ثبت نشده است","برای شروع، مورد جدید اضافه کنید.")):`<form class="content-admin-form" id="contentEditForm" data-content-key="${key}" data-content-belt="${beltId}" data-content-index="${editIndex===null?"":editIndex}">${fields}<button class="content-admin-save" type="submit">ذخیره تغییرات</button></form>`}`;
+ if(key==="terms"){$("#ceBeltFilter").onchange=()=>renderContentManager("terms",$("#ceBeltFilter").value);}
+}
+async function persistClubContent(){
+ if(!IS_ADMIN)throw new Error("دسترسی مدیریت محتوا ندارید.");
+ const {data,error:userError}=await authClient.auth.getUser();if(userError||!data.user)throw new Error("نشست کاربری معتبر نیست.");
+ const content={notices:NEWS,moves:MOVES,moveDetails:MOVE_DETAILS,forms:FORMS,formDetails:FORM_DETAILS,terms:TERMS,shop:SHOP};
+ const {error}=await authClient.from("club_content").upsert({content_key:"main",content,updated_by:data.user.id},{onConflict:"content_key"});
+ if(error)throw error;
+}
+async function loadClubContent(){
+ const {data,error}=await authClient.from("club_content").select("content").eq("content_key","main").maybeSingle();
+ if(error)throw error;
+ const c=data?.content||{};
+ const replace=(target,source)=>{if(Array.isArray(source))target.splice(0,target.length,...source)};
+ replace(NEWS,c.notices);replace(MOVES,c.moves);replace(MOVE_DETAILS,c.moveDetails);replace(FORMS,c.forms);replace(FORM_DETAILS,c.formDetails);replace(SHOP,c.shop);
+ if(c.terms&&typeof c.terms==="object")for(const b of BELTS)if(Array.isArray(c.terms[b.id]))TERMS[b.id]=c.terms[b.id];
+}
+async function saveContentItem(key,beltId,index){
+ if(!IS_ADMIN)return toast("دسترسی ندارید");
+ const val=id=>document.getElementById(id)?.value?.trim()||"";
+ try{
+  if(key==="notices"){
+   const now=new Date(),date=now.toLocaleDateString("fa-IR").split("/");
+   const obj={d:date[2]||"",m:(date[0]||"")+" / "+(date[1]||""),c:"#e11d38",k:val("ceTitle"),t:val("ceBody"),category:val("ceCategory")};
+   if(!obj.k||!obj.t)throw new Error("عنوان و متن اطلاعیه را وارد کنید.");
+   index===null?NEWS.unshift(obj):NEWS.splice(index,1,obj);
+  }else if(key==="terms"){
+   const obj=[val("ceTitle"),val("ceBody")];if(!obj[0]||!obj[1])throw new Error("واژه و معنی را کامل کنید.");
+   index===null?TERMS[beltId].push(obj):TERMS[beltId].splice(index,1,obj);
+  }else if(key==="moves"||key==="forms"){
+   const obj={n:val("ceTitle"),p:Math.max(0,Math.min(1000,Number(val("cePoints"))||0)),b:val("ceBelt")||"white"};
+   if(!obj.n)throw new Error("نام مورد را وارد کنید.");
+   if(key==="moves"){
+    const detail={how:val("ceBody")};
+    if(index===null){MOVES.push(obj);MOVE_DETAILS.push(detail)}else{MOVES.splice(index,1,obj);MOVE_DETAILS.splice(index,1,detail)}
+   }else{
+    const detail={symbol:val("ceSymbol"),how:val("ceBody")};
+    if(index===null){FORMS.push(obj);FORM_DETAILS.push(detail)}else{FORMS.splice(index,1,obj);FORM_DETAILS.splice(index,1,detail)}
+   }
+  }else if(key==="shop"){
+   const obj={n:val("ceTitle"),p:Math.max(0,Number(val("cePoints"))||0),c:val("ceCategory"),d:val("ceBody"),img:val("ceImage")};
+   if(!obj.n)throw new Error("نام محصول را وارد کنید.");
+   index===null?SHOP.push(obj):SHOP.splice(index,1,obj);
+  }
+  await persistClubContent();toast("تغییرات ذخیره شد");renderContentManager(key,beltId);
+ }catch(e){toast(e.message||"ذخیره انجام نشد")}
+}
+
 async function loadAdminData(){
  if(!IS_ADMIN)throw new Error("دسترسی ادمین ندارید.");
  const [members,requests]=await Promise.all([
@@ -669,7 +749,7 @@ const views={
     const all=allRank();
     const tile=(a,t,labels,c,n)=>`<button class="card tilt quick" ${a} style="--c:${c}"><div class="ic">${I(t)}</div><div class="tx"><b>${labels[0]}</b><span>${labels[1]}</span></div><div class="nb">${fa(n)}</div>${I("chev","ch")}</button>`;
     return `<section class="hero home-hero"><div class="rings"></div>${TAEGEUK}<div class="ghost">تکواندو</div>${TRI}<i class="k k1"></i><i class="k k2"></i><i class="k k3"></i><i class="k k4"></i><div class="ruler"></div><div class="hi in">${esc(S.club)}</div><h1 class="in">${esc(S.name)}</h1><div class="in"><span class="pill">مسیر قهرمانی تو ادامه دارد</span></div></section>
-    <div class="ticker" id="noticeTicker"><button class="lab" id="noticeOpen" type="button">اطلاعیه</button><div class="mask"><div class="trk">${[1,2].map(()=>NEWS.map(n=>`<span>${n.d} ${n.m} — ${n.t}</span>`).join("")).join("")}</div></div></div>
+    <div class="ticker" id="noticeTicker"><button class="lab" id="noticeOpen" type="button">اطلاعیه</button>${IS_ADMIN?'<button class="content-admin-btn" type="button" data-content-manage="notices">＋ افزودن</button>':""}<div class="mask"><div class="trk">${[1,2].map(()=>NEWS.map(n=>`<span>${n.d} ${n.m} — ${n.t}</span>`).join("")).join("")}</div></div></div>
     <div class="grid g2" style="margin-top:14px"><div class="card cn"><h2 style="margin-bottom:8px">سکوی برترها</h2>${podium(all).replace('class="podium"','class="podium compact"')}</div></div>
     <div class="head"><h2>دسترسی سریع</h2></div><div class="grid g2">
     ${tile('data-sub-go="moves"',"bolt",["حرکات","تکنیک‌های کمربندها"],"var(--red)",MOVES.length)}
@@ -694,9 +774,9 @@ const views={
     </div>`;
   },
   learn(){
-    if(S.sub==="moves")return `<h1>حرکات</h1><p class="lead">کمربند را انتخاب کنید تا فهرست تکنیک‌ها و راهنمای اجرای آن باز شود.</p><div class="belt-grid">${BELTS.map(b=>`<button class="belt-tile" data-belt-moves="${b.id}" style="--belt-color:${b.c}">${beltSVG(b.id,"belt-art")}<b>کمربند ${b.n}</b>${b.id==="black"?'<small>دان ۱ تا ۹</small>':""}</button>`).join("")}</div>`;
-    if(S.sub==="forms")return `<h1>فرم‌ها</h1><p class="lead">بر اساس شماره یا نام فرم جستجو کنید.</p><div class="search form-search">${I("find")}<input class="field" id="formQ" placeholder="شماره یا نام فرم…" aria-label="جستجوی فرم"><em id="formCount"></em></div><div class="form-grid" id="formGrid">${formCards(FORMS)}</div>`;
-    return `<h1>اصطلاحات تکواندو</h1><p class="lead">واژه‌های رایج را بر اساس کمربند مرور کنید.</p><div class="chips">${BELTS.map(b=>`<button data-term-belt="${b.id}" aria-pressed="${(S.tb||S.belt)===b.id}" style="--c:${b.c};--tc:${dark(b.id)?"#fff":"#111"}">${b.n}</button>`).join("")}</div><div class="term-grid">${(TERMS[S.tb||S.belt]||[]).map((t,i)=>`<div class="term-card"><div class="term-word">${t[0]}</div><p>${t[1]}</p><small>${fa(i+1)} · کمربند ${belt(S.tb||S.belt).n}</small></div>`).join("")}</div>`;
+    if(S.sub==="moves")return `<div class="content-admin-head"><h1>حرکات</h1>${IS_ADMIN?'<button class="content-admin-btn" data-content-manage="moves">مدیریت حرکات</button>':""}</div><p class="lead">کمربند را انتخاب کنید تا فهرست تکنیک‌ها و راهنمای اجرای آن باز شود.</p><div class="belt-grid">${BELTS.map(b=>`<button class="belt-tile" data-belt-moves="${b.id}" style="--belt-color:${b.c}">${beltSVG(b.id,"belt-art")}<b>کمربند ${b.n}</b>${b.id==="black"?'<small>دان ۱ تا ۹</small>':""}</button>`).join("")}</div>`;
+    if(S.sub==="forms")return `<div class="content-admin-head"><h1>فرم‌ها</h1>${IS_ADMIN?'<button class="content-admin-btn" data-content-manage="forms">مدیریت فرم‌ها</button>':""}</div><p class="lead">بر اساس شماره یا نام فرم جستجو کنید.</p><div class="search form-search">${I("find")}<input class="field" id="formQ" placeholder="شماره یا نام فرم…" aria-label="جستجوی فرم"><em id="formCount"></em></div><div class="form-grid" id="formGrid">${formCards(FORMS)}</div>`;
+    return `<div class="content-admin-head"><h1>اصطلاحات تکواندو</h1>${IS_ADMIN?'<button class="content-admin-btn" data-content-manage="terms" data-content-belt="${S.tb||S.belt}">مدیریت اصطلاحات</button>':""}</div><p class="lead">واژه‌های رایج را بر اساس کمربند مرور کنید.</p><div class="chips">${BELTS.map(b=>`<button data-term-belt="${b.id}" aria-pressed="${(S.tb||S.belt)===b.id}" style="--c:${b.c};--tc:${dark(b.id)?"#fff":"#111"}">${b.n}</button>`).join("")}</div><div class="term-grid">${(TERMS[S.tb||S.belt]||[]).map((t,i)=>`<div class="term-card"><div class="term-word">${t[0]}</div><p>${t[1]}</p><small>${fa(i+1)} · کمربند ${belt(S.tb||S.belt).n}</small></div>`).join("")}</div>`;
   },
   rank(){
     const r=[...RANKING].sort((a,b)=>b.p-a.p),mx=Math.max(1,...r.map(x=>x.p)),cs=["var(--gold)","var(--silver)","var(--bronze)"];
@@ -706,7 +786,7 @@ const views={
   },
   shop(){
     const cats=[...new Set(SHOP.map(x=>x.c).filter(Boolean))];
-    return`<h1>تجهیزات</h1><p class="lead">هر چه برای تمرین لازم دارید</p>
+    return`<div class="content-admin-head"><h1>تجهیزات</h1>${IS_ADMIN?'<button class="content-admin-btn" data-content-manage="shop">مدیریت تجهیزات</button>':""}</div><p class="lead">هر چه برای تمرین لازم دارید</p>
     <div class="search">${I("find")}<input class="field" id="q" placeholder="جستجوی تجهیزات…" aria-label="جستجو"><em id="cnt"></em></div>
     ${cats.length?`<div class="cats"><button data-cat="" aria-pressed="${!S.cat}">همه</button>${cats.map(c=>`<button data-cat="${c}" aria-pressed="${S.cat===c}">${c}</button>`).join("")}</div>`:""}
     <div id="list">${shopHTML()}</div>`;
@@ -750,8 +830,8 @@ function openSheet(k){
 let lockedScrollY=0,bodyScrollStyles=null,lastFocusedElement=null;
 function showVeil(){if(!$("#veil").classList.contains("on")){if(!restoringHistory)lastFocusedElement=document.activeElement;lockedScrollY=window.scrollY||window.pageYOffset;bodyScrollStyles={position:document.body.style.position,top:document.body.style.top,left:document.body.style.left,right:document.body.style.right,width:document.body.style.width,overflow:document.body.style.overflow};document.body.style.position="fixed";document.body.style.top=`-${lockedScrollY}px`;document.body.style.left="0";document.body.style.right="0";document.body.style.width="100%";document.body.style.overflow="hidden";}$("#veil").classList.add("on");const first=$("#sheet").querySelector("button:not([disabled]),input:not([disabled]),a[href]");(first||$("#sheet")).focus({preventScroll:true});}
 const closeSheet=()=>{if(!restoringHistory&&activeSheet){history.back();return;}$("#veil").classList.remove("on");if(bodyScrollStyles){Object.assign(document.body.style,bodyScrollStyles);bodyScrollStyles=null;window.scrollTo(0,lockedScrollY)}cur=null;activeSheet=null};
-function openNotices(){activeSheet={type:"notices"};$("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">همه اطلاعیه‌ها</h2><button class="x" id="close" aria-label="بستن">${I("x")}</button></div><div class="notice-list">${NEWS.map(n=>`<div class="notice-item"><div class="notice-date">${n.d}<br>${n.m}</div><div><small style="color:${n.c};font-weight:900">${n.k}</small><p>${n.t}</p></div></div>`).join("")}</div>`;showVeil();recordAppStep()}
-function openMoveList(id,dan){activeSheet={type:"moves",id,dan:dan||null};const items=MOVES.map((m,i)=>({m,i})).filter(x=>x.m.b===id&&(!dan||x.m.dan===dan));const heading=id==="black"?(dan?"کمربند مشکی — دان "+fa(dan):"کمربند مشکی"):"کمربند "+belt(id).n;$("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">${heading}</h2><button class="x" id="close" aria-label="بستن">${I("x")}</button></div>${id==="black"?'<div class="dan-list">'+Array.from({length:9},(_,i)=>`<button data-dan="${i+1}">دان ${fa(i+1)}</button>`).join("")+'</div>':""}<div class="notice-list">${items.length?items.map(({m,i})=>`<button class="row" data-move-detail="${i}"><div class="no">${fa(i+1)}</div><div class="n">${m.n}</div>${I("chev")}</button>`).join(""):emptyBox("محتوای این دان در حال تکمیل است","تکنیک‌های اختصاصی هنوز ثبت نشده‌اند.")}</div>`;showVeil();recordAppStep()}
+function openNotices(){activeSheet={type:"notices"};$("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">همه اطلاعیه‌ها</h2>${IS_ADMIN?'<button class="content-admin-btn" data-content-manage="notices">＋ افزودن</button>':""}<button class="x" id="close" aria-label="بستن">${I("x")}</button></div><div class="notice-list">${NEWS.map(n=>`<div class="notice-item"><div class="notice-date">${n.d}<br>${n.m}</div><div><small style="color:${n.c};font-weight:900">${n.k}</small><p>${n.t}</p></div></div>`).join("")}</div>`;showVeil();recordAppStep()}
+function openMoveList(id,dan){activeSheet={type:"moves",id,dan:dan||null};const items=MOVES.map((m,i)=>({m,i})).filter(x=>x.m.b===id&&(!dan||x.m.dan===dan));const heading=id==="black"?(dan?"کمربند مشکی — دان "+fa(dan):"کمربند مشکی"):"کمربند "+belt(id).n;$("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">${heading}</h2>${IS_ADMIN?'<button class="content-admin-btn" data-content-manage="moves">مدیریت</button>':""}<button class="x" id="close" aria-label="بستن">${I("x")}</button></div>${id==="black"?'<div class="dan-list">'+Array.from({length:9},(_,i)=>`<button data-dan="${i+1}">دان ${fa(i+1)}</button>`).join("")+'</div>':""}<div class="notice-list">${items.length?items.map(({m,i})=>`<button class="row" data-move-detail="${i}"><div class="no">${fa(i+1)}</div><div class="n">${m.n}</div>${I("chev")}</button>`).join(""):emptyBox("محتوای این دان در حال تکمیل است","تکنیک‌های اختصاصی هنوز ثبت نشده‌اند.")}</div>`;showVeil();recordAppStep()}
 function openMoveDetail(i){activeSheet={type:"moveDetail",i};const m=MOVES[i],d=MOVE_DETAILS[i],done=(S.completedMoves||[]).includes(i);$("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">${m.n}</h2><button class="x" id="close" aria-label="بستن">${I("x")}</button></div><div class="detail-block"><b>نام حرکت</b><p>${m.n}</p></div><div class="detail-block"><b>نحوه اجرا</b><p>${d.how}</p></div><label class="done-row"><input type="checkbox" data-move-done="${i}" ${done?"checked":""}> حرکت را اجرا کردم</label><small>ثبت انجام حرکت ذخیره می‌شود؛ امتیازدهی بعداً از پنل مدیریت تنظیم خواهد شد.</small>`;showVeil();recordAppStep()}
 function openFormDetail(i){activeSheet={type:"formDetail",i};const f=FORMS[i],d=FORM_DETAILS[i];$("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">${f.n}</h2><button class="x" id="close" aria-label="بستن">${I("x")}</button></div><div class="symbol"><b>نماد و مفهوم فرم</b><p>${d.symbol}</p></div><div class="detail-block"><b>نحوه اجرا</b><p>${d.how}</p></div><small>ترتیب دقیق تکنیک‌ها را مطابق الگوی رسمی و آموزش مربی دنبال کنید.</small>`;showVeil();recordAppStep()}
 
@@ -766,6 +846,22 @@ document.addEventListener("click",e=>{
    if(d.adminSection){adminPanelSection=d.adminSection;render(1);recordAppStep();if(adminPanelSection==="members")renderAdminMembers();return}
    if(d.adminBack){adminPanelOpen=false;S.tab="profile";render();recordAppStep();return}
    if(d.adminReviewUser){reviewMembership(d.adminReviewUser,d.adminApproved==="true");return}
+
+  if(d.contentManage){renderContentManager(d.contentManage,d.contentBelt||"white");return}
+  if(d.contentAdd){renderContentManager(d.contentAdd,d.contentBelt||"white",null);return}
+  if(d.contentEdit!==undefined){renderContentManager(d.contentKey,d.contentBelt||"white",+d.contentEdit);return}
+  if(d.contentCancel){renderContentManager(d.contentCancel,d.contentBelt||"white");return}
+  if(d.contentDelete!==undefined){
+    if(!IS_ADMIN)return toast("دسترسی ندارید");
+    const key=d.contentKey,beltId=d.contentBelt||"white",i=+d.contentDelete;
+    if(!confirm("این مورد برای همه هنرجویان حذف شود؟"))return;
+    if(key==="terms")TERMS[beltId].splice(i,1);
+    else if(key==="moves"){MOVES.splice(i,1);MOVE_DETAILS.splice(i,1)}
+    else if(key==="forms"){FORMS.splice(i,1);FORM_DETAILS.splice(i,1)}
+    else if(key==="notices")NEWS.splice(i,1);
+    else if(key==="shop")SHOP.splice(i,1);
+    persistClubContent().then(()=>{toast("مورد حذف شد");renderContentManager(key,beltId)}).catch(e=>toast(e.message||"حذف انجام نشد"));return;
+  }
   if(d.authLogout){logoutUser();return}
   if(d.subGo){S.tab="learn";S.sub=d.subGo;save();render();recordAppStep();return}
   if(d.tab){S.tab=d.tab;save();render();recordAppStep();return}
@@ -788,6 +884,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#profilePopover"
 document.addEventListener("pointerup",()=>$("#noticeTicker")?.classList.remove("is-paused"));
 document.addEventListener("pointercancel",()=>$("#noticeTicker")?.classList.remove("is-paused"));
 document.addEventListener("keydown",e=>{if($("#veil").classList.contains("on")&&e.key==="Escape"){e.preventDefault();closeSheet();return;}if($("#veil").classList.contains("on")&&e.key==="Tab"){const f=[...$("#sheet").querySelectorAll("button:not([disabled]),input:not([disabled]),a[href]")];if(!f.length){e.preventDefault();$("#sheet").focus();return;}const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}const tab=e.target.closest("#tabs [role=tab]");if(tab&&["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();const all=[...$("#tabs").querySelectorAll("[role=tab]")],i=all.indexOf(tab);const next=e.key==="Home"?0:e.key==="End"?all.length-1:e.key==="ArrowLeft"?(i+1)%all.length:(i-1+all.length)%all.length;all[next].click();$("#tab-"+TABS[next][0]).focus()}});
+document.addEventListener("submit",e=>{const form=e.target.closest("#contentEditForm");if(!form)return;e.preventDefault();saveContentItem(form.dataset.contentKey,form.dataset.contentBelt||"white",form.dataset.contentIndex===""?null:+form.dataset.contentIndex)});
 document.addEventListener("change",e=>{const i=e.target.dataset.moveDone;if(i===undefined)return;const n=+i;S.completedMoves=S.completedMoves||[];if(e.target.checked){if(!S.completedMoves.includes(n))S.completedMoves.push(n)}else S.completedMoves=S.completedMoves.filter(x=>x!==n);save();toast(e.target.checked?"انجام حرکت ثبت شد":"ثبت انجام حرکت برداشته شد")});
 
 /* اثر سه‌بعدی و درخشش هولوگرافیک هنگام هاور */
