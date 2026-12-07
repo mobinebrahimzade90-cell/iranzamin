@@ -294,12 +294,15 @@ h2{font-size:18px;font-weight:900}
 .x{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--bg);transition:.25s}
 .x:hover{background:var(--red);color:#fff;rotate:90deg}
 .fee-table{display:grid;gap:8px}
-.fee-line{display:grid;grid-template-columns:minmax(58px,.8fr) minmax(110px,1.2fr) minmax(110px,1.2fr);align-items:center;gap:8px;padding:13px 10px;border:1px solid var(--line);border-radius:13px;background:var(--card);font-size:13px;text-align:center}
+.fee-line{display:grid;grid-template-columns:1fr 1.4fr;align-items:center;gap:8px;padding:13px 10px;border:1px solid var(--line);border-radius:13px;background:var(--card);font-size:13px;text-align:center}
+.fee-grand-total{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:5px;padding:16px 14px;border:1px solid var(--line);border-radius:14px;background:var(--soft);font-size:14px}
+.fee-grand-total b{font-weight:900}
+.fee-grand-total strong{color:var(--green);font-weight:900}
 .fee-line>span:first-child,.fee-line>b{font-weight:900}
 .fee-head{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:900}
 .fee-line strong{color:var(--green);font-weight:900}
 .rank-pending{color:var(--mute);font-size:10px;font-weight:700;white-space:nowrap}
-@media(max-width:420px){.fee-line{grid-template-columns:minmax(48px,.7fr) minmax(95px,1.2fr) minmax(95px,1.2fr);gap:4px;padding:11px 5px;font-size:11.5px}}
+@media(max-width:420px){.fee-line{grid-template-columns:1fr 1.3fr;gap:4px;padding:11px 8px;font-size:11.5px}.fee-grand-total{font-size:12px;padding:13px 10px}}
 .pay{position:relative;overflow:hidden;border-radius:24px;padding:22px;color:#fff;min-height:200px;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 50%,#000));box-shadow:0 26px 36px -18px var(--c),inset 0 1px 0 rgba(255,255,255,.35);margin-bottom:6px;display:flex;flex-direction:column;justify-content:space-between}
 .pay::before{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:200px;height:200px;border-radius:50%;box-shadow:0 0 0 24px rgba(255,255,255,.07),0 0 0 54px rgba(255,255,255,.05)}
 .pay::after{content:"";position:absolute;inset:0;background:var(--noise);opacity:.1;mix-blend-mode:overlay}
@@ -632,8 +635,8 @@ const sheets={
   fee:()=>{
     const records=Array.isArray(S.fees)?S.fees:[];
     if(!records.length)return emptyBox("هنوز اطلاعات شهریه ثبت نشده است","پس از ثبت اطلاعات توسط مدیریت، جزئیات هر ماه در این قسمت نمایش داده می‌شود.");
-    let running=0;
-    return`<div class="fee-table"><div class="fee-line fee-head"><span>ماه</span><span>مبلغ بدهی</span><span>جمع کل</span></div>${records.map(item=>{const amount=Math.max(0,Number(item.amount)||0);running+=amount;const total=Number.isFinite(Number(item.total))&&item.total!==""?Math.max(0,Number(item.total)):running;return`<div class="fee-line"><b>${esc(item.month||"—")}</b><span>${fa(amount)} تومان</span><strong>${fa(total)} تومان</strong></div>`}).join("")}</div>`;
+    const grandTotal=records.reduce((sum,item)=>sum+Math.max(0,Number(item.amount)||0),0);
+    return`<div class="fee-table"><div class="fee-line fee-head"><span>ماه</span><span>مبلغ بدهی</span></div>${records.map(item=>{const amount=Math.max(0,Number(item.amount)||0);return`<div class="fee-line"><b>${esc(item.month||"—")}</b><span>${fa(amount)} تومان</span></div>`}).join("")}<div class="fee-grand-total"><b>جمع کل</b><strong>${fa(grandTotal)} تومان</strong></div></div>`;
   },
   terms:()=>{const k=S.tb||S.belt;return`<div class="chips">${BELTS.map(b=>`<button data-tb="${b.id}" aria-pressed="${k===b.id}" style="--c:${b.c};--tc:${dark(b.id)?"#fff":"#111"}">${b.n}</button>`).join("")}</div>${(TERMS[k]||[]).map((t,i)=>`<div class="row" style="--c:${belt(k).c}"><div class="no">${fa(i+1)}</div><div class="n">${t[0]}</div><span style="color:var(--mute);font-weight:700">${t[1]}</span></div>`).join("")}`},
   show:()=>SHOW.map((x,i)=>`<div class="row" style="--c:var(--red)"><div class="no">${fa(i+1)}</div><div class="n">${x.n}<small>سطح ${dots(lvl(x.p))}</small></div><div class="pts">${STAR}${fa(x.p)}</div></div>`).join("")
