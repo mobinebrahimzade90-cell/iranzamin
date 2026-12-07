@@ -848,7 +848,7 @@ document.addEventListener("click",e=>{
    if(d.adminReviewUser){reviewMembership(d.adminReviewUser,d.adminApproved==="true");return}
 
   if(d.contentManage){renderContentManager(d.contentManage,d.contentBelt||"white");return}
-  if(d.contentAdd){renderContentManager(d.contentAdd,d.contentBelt||"white",null);return}
+  if(d.contentAdd){renderContentManager(d.contentAdd,d.contentBelt||"white",-1);return}
   if(d.contentEdit!==undefined){renderContentManager(d.contentKey,d.contentBelt||"white",+d.contentEdit);return}
   if(d.contentCancel){renderContentManager(d.contentCancel,d.contentBelt||"white");return}
   if(d.contentDelete!==undefined){
@@ -884,7 +884,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#profilePopover"
 document.addEventListener("pointerup",()=>$("#noticeTicker")?.classList.remove("is-paused"));
 document.addEventListener("pointercancel",()=>$("#noticeTicker")?.classList.remove("is-paused"));
 document.addEventListener("keydown",e=>{if($("#veil").classList.contains("on")&&e.key==="Escape"){e.preventDefault();closeSheet();return;}if($("#veil").classList.contains("on")&&e.key==="Tab"){const f=[...$("#sheet").querySelectorAll("button:not([disabled]),input:not([disabled]),a[href]")];if(!f.length){e.preventDefault();$("#sheet").focus();return;}const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}const tab=e.target.closest("#tabs [role=tab]");if(tab&&["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();const all=[...$("#tabs").querySelectorAll("[role=tab]")],i=all.indexOf(tab);const next=e.key==="Home"?0:e.key==="End"?all.length-1:e.key==="ArrowLeft"?(i+1)%all.length:(i-1+all.length)%all.length;all[next].click();$("#tab-"+TABS[next][0]).focus()}});
-document.addEventListener("submit",e=>{const form=e.target.closest("#contentEditForm");if(!form)return;e.preventDefault();saveContentItem(form.dataset.contentKey,form.dataset.contentBelt||"white",form.dataset.contentIndex===""?null:+form.dataset.contentIndex)});
+document.addEventListener("submit",e=>{const form=e.target.closest("#contentEditForm");if(!form)return;e.preventDefault();saveContentItem(form.dataset.contentKey,form.dataset.contentBelt||"white",form.dataset.contentIndex===""||+form.dataset.contentIndex<0?null:+form.dataset.contentIndex)});
 document.addEventListener("change",e=>{const i=e.target.dataset.moveDone;if(i===undefined)return;const n=+i;S.completedMoves=S.completedMoves||[];if(e.target.checked){if(!S.completedMoves.includes(n))S.completedMoves.push(n)}else S.completedMoves=S.completedMoves.filter(x=>x!==n);save();toast(e.target.checked?"انجام حرکت ثبت شد":"ثبت انجام حرکت برداشته شد")});
 
 /* اثر سه‌بعدی و درخشش هولوگرافیک هنگام هاور */
