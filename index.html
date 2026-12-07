@@ -38,7 +38,7 @@ svg.i{width:1.2em;height:1.2em;fill:none;stroke:currentColor;stroke-width:2;stro
 header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#101e47,var(--navy));padding-top:env(safe-area-inset-top,0px);box-shadow:0 10px 26px -10px rgba(0,0,0,.65),inset 0 -1px 0 rgba(255,255,255,.08);transition:.3s}
 header::after{content:"";display:block;height:4px;background:linear-gradient(90deg,var(--red) 0 34%,#fff 34% 66%,var(--blue) 66%)}
 #sp{position:absolute;bottom:0;inset-inline-start:0;height:4px;width:0;background:var(--gold);box-shadow:0 0 12px var(--gold);z-index:1;transition:width .1s}
-.bar{display:flex;align-items:center;gap:10px;height:68px;transition:.3s}
+.bar{display:flex;align-items:center;gap:10px;height:68px;transition:.3s;position:relative}
 body.sc .bar{height:56px}
 .logo{width:38px;height:38px;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.5));transition:.6s}
 .logo:hover{rotate:180deg}
@@ -51,6 +51,12 @@ body.sc .bar{height:56px}
 .me .i{width:23px;height:23px;stroke-width:1.9}
 .me:hover{background:rgba(255,255,255,.18);transform:translateY(-1px)}
 .me:active{transform:scale(.94)}
+.profile-popover{position:absolute;z-index:80;top:calc(100% + 9px);inset-inline-start:0;width:min(230px,calc(100vw - 36px));padding:8px;border:1px solid var(--line);border-radius:15px;background:var(--card);box-shadow:var(--sh2);display:grid;gap:5px;animation:profilePop .16s ease-out both}
+.profile-popover[hidden]{display:none}
+.profile-popover button{padding:10px 12px;border-radius:10px;text-align:right;font-size:13px;font-weight:900;color:var(--ink);background:transparent}
+.profile-popover button:hover{background:var(--bg)}
+.profile-popover button[data-profile-choice="admin"]{background:var(--navy);color:#fff}
+@keyframes profilePop{from{opacity:0;transform:translateY(-5px) scale(.98)}to{opacity:1;transform:none}}
 .sub{display:inline-flex;gap:4px;margin:18px 0 0;padding:5px;background:var(--card);border-radius:15px;box-shadow:var(--sh1),var(--hi)}
 .sub button{padding:8px 26px;border-radius:11px;font-weight:800;font-size:14px;color:var(--mute);transition:.2s}
 .sub button:hover{color:var(--ink);background:var(--bg)}
@@ -640,10 +646,12 @@ async function loadAdminData(){
  if(members.error||requests.error)throw new Error("دریافت اطلاعات پنل مدیریت انجام نشد.");
  ADMIN_MEMBERS=members.data||[];ADMIN_REQUESTS=requests.data||[];
 }
+function closeProfileChooser(){const menu=$("#profilePopover");if(menu)menu.remove();$("#meBtn").setAttribute("aria-expanded","false");}
 function openProfileChooser(){
- activeSheet={type:"profileChooser"};
- $("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">ورود به پروفایل</h2><button class="x" id="close" aria-label="بستن">${I("x")}</button></div><div class="profile-choice"><button type="button" data-profile-choice="account">مدیریت حساب<small>مشاهده کارنامه و اطلاعات حساب کاربری</small></button>${IS_ADMIN?'<button type="button" data-profile-choice="admin">پنل ادمین<small>مدیریت هنرجوها و درخواست‌های عضویت</small></button>':""}</div>`;
- showVeil();recordAppStep();
+ const existing=$("#profilePopover");if(existing){closeProfileChooser();return;}
+ const menu=document.createElement("div");menu.id="profilePopover";menu.className="profile-popover";menu.setAttribute("role","menu");
+ menu.innerHTML=`<button type="button" role="menuitem" data-profile-choice="account">مدیریت حساب</button>${IS_ADMIN?'<button type="button" role="menuitem" data-profile-choice="admin">پنل ادمین</button>':""}`;
+ $("#meBtn").insertAdjacentElement("afterend",menu);$("#meBtn").setAttribute("aria-expanded","true");
 }
 async function openAdminPanel(){
  if(!IS_ADMIN)return toast("دسترسی ندارید");
@@ -757,8 +765,8 @@ document.addEventListener("click",e=>{
   const d=t.dataset;
   if(t.id==="close")return closeSheet();
   if(t.id==="meBtn"){openProfileChooser();return}
-   if(d.profileChoice==="account"){closeSheet();S.tab="profile";adminPanelOpen=false;save();render();recordAppStep();return}
-   if(d.profileChoice==="admin"){closeSheet();openAdminPanel();return}
+   if(d.profileChoice==="account"){closeProfileChooser();S.tab="profile";adminPanelOpen=false;save();render();recordAppStep();return}
+   if(d.profileChoice==="admin"){closeProfileChooser();openAdminPanel();return}
    if(d.adminSection){adminPanelSection=d.adminSection;render(1);recordAppStep();if(adminPanelSection==="members")renderAdminMembers();return}
    if(d.adminBack){adminPanelOpen=false;S.tab="profile";render();recordAppStep();return}
    if(d.adminReviewUser){reviewMembership(d.adminReviewUser,d.adminApproved==="true");return}
@@ -779,6 +787,8 @@ document.addEventListener("click",e=>{
   if(d.termBelt){S.tb=d.termBelt;save();return render(1)}
   if(d.tb){S.tb=d.tb;save();return openSheet("terms")}
 });
+document.addEventListener("click",e=>{if(!e.target.closest("#profilePopover")&&!e.target.closest("#meBtn"))closeProfileChooser();});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#profilePopover")){closeProfileChooser();$("#meBtn").focus();}});
 document.addEventListener("pointerup",()=>$("#noticeTicker")?.classList.remove("is-paused"));
 document.addEventListener("pointercancel",()=>$("#noticeTicker")?.classList.remove("is-paused"));
 document.addEventListener("keydown",e=>{if($("#veil").classList.contains("on")&&e.key==="Escape"){e.preventDefault();closeSheet();return;}if($("#veil").classList.contains("on")&&e.key==="Tab"){const f=[...$("#sheet").querySelectorAll("button:not([disabled]),input:not([disabled]),a[href]")];if(!f.length){e.preventDefault();$("#sheet").focus();return;}const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}const tab=e.target.closest("#tabs [role=tab]");if(tab&&["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();const all=[...$("#tabs").querySelectorAll("[role=tab]")],i=all.indexOf(tab);const next=e.key==="Home"?0:e.key==="End"?all.length-1:e.key==="ArrowLeft"?(i+1)%all.length:(i-1+all.length)%all.length;all[next].click();$("#tab-"+TABS[next][0]).focus()}});
