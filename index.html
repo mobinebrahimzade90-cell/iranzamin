@@ -320,7 +320,21 @@ h2{font-size:18px;font-weight:900}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 
 #authGate{position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 15% 15%,rgba(36,80,214,.24),transparent 34%),radial-gradient(circle at 90% 85%,rgba(225,29,56,.2),transparent 30%),#080f20;color:#f7f9ff;display:none;align-items:center;justify-content:center;padding:22px;overflow:auto}
-body.auth-locked{overflow:hidden}body.auth-locked #authGate{display:flex}
+body.auth-locked,body.auth-loading{overflow:hidden}
+body.auth-locked #authGate,body.auth-loading #authGate{display:flex}
+.auth-loading-view{display:none;width:min(100%,440px);min-height:390px;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:34px 22px;border:1px solid rgba(255,255,255,.13);border-radius:28px;background:linear-gradient(145deg,rgba(24,38,67,.97),rgba(9,17,34,.98));box-shadow:0 30px 90px rgba(0,0,0,.48)}
+body.auth-loading .auth-loading-view{display:flex}
+body.auth-loading .auth-shell{display:none}
+.auth-loader-mark{position:relative;width:116px;height:116px;display:grid;place-items:center;margin-bottom:24px}
+.auth-loader-mark:before,.auth-loader-mark:after{content:"";position:absolute;inset:0;border:2px solid rgba(113,151,255,.25);border-radius:50%;animation:authOrbit 2.8s linear infinite}
+.auth-loader-mark:after{inset:11px;border-color:rgba(225,29,56,.6);border-left-color:transparent;animation-direction:reverse;animation-duration:1.8s}
+.auth-loader-mark span{font-size:48px;filter:drop-shadow(0 8px 18px rgba(36,80,214,.55));animation:authFloat 1.8s ease-in-out infinite}
+.auth-loading-kicker{font-size:11px;letter-spacing:3px;color:#8da9ed;font-weight:900}
+.auth-loading-view h2{font-size:23px;margin:9px 0 6px;color:#fff}
+.auth-loading-view p{font-size:13px;color:#aab8d5}
+.auth-loader-track{width:min(100%,260px);height:7px;margin-top:25px;border-radius:20px;background:#0b1428;overflow:hidden;box-shadow:inset 0 1px 3px #000}
+.auth-loader-track i{display:block;width:42%;height:100%;border-radius:20px;background:linear-gradient(90deg,#e11d38,#fff,#315de0);animation:authTrack 1.35s ease-in-out infinite}
+@keyframes authOrbit{to{transform:rotate(360deg)}}@keyframes authFloat{50%{transform:translateY(-7px) scale(1.05)}}@keyframes authTrack{0%{transform:translateX(240%)}100%{transform:translateX(-260%)}}
 .auth-shell{width:min(100%,480px);position:relative;border:1px solid rgba(255,255,255,.13);border-radius:28px;padding:26px;background:linear-gradient(145deg,rgba(24,38,67,.97),rgba(9,17,34,.98));box-shadow:0 30px 90px rgba(0,0,0,.48);overflow:hidden}
 .auth-shell:before{content:"";position:absolute;inset:-1px;background:linear-gradient(125deg,rgba(54,116,255,.22),transparent 40%,rgba(225,29,56,.14));pointer-events:none}
 .auth-top,.auth-form,.auth-bottom{position:relative}.auth-top{text-align:center;margin-bottom:22px}
@@ -333,6 +347,11 @@ body.auth-locked{overflow:hidden}body.auth-locked #authGate{display:flex}
 .auth-field input:focus,.auth-field select:focus{border-color:#638cff;box-shadow:0 0 0 3px rgba(99,140,255,.15)}.auth-field select option{background:#101d35;color:white}
 .auth-signup[hidden],.auth-login[hidden]{display:none!important}.auth-submit{width:100%;margin-top:18px;padding:15px;border-radius:14px;background:linear-gradient(110deg,#e11d38,#a91537 55%,#244fc8);color:white;font-size:15px;font-weight:950}
 .auth-submit:disabled{opacity:.6}.auth-error{min-height:20px;margin-top:10px;color:#ff9eaa;font-size:12px;text-align:center}.auth-bottom{text-align:center;color:#7184a9;font-size:11px;margin-top:13px}
+.auth-progress{display:none;align-items:center;gap:10px;margin-top:13px;color:#b9c9ed;font-size:12px;font-weight:800}
+body.auth-processing .auth-progress{display:flex}
+.auth-progress:before{content:"";width:13px;height:13px;flex:none;border:2px solid rgba(141,169,237,.25);border-top-color:#fff;border-radius:50%;animation:authOrbit .8s linear infinite}
+.auth-progress i{height:4px;flex:1;border-radius:8px;background:linear-gradient(90deg,#e11d38,#fff,#315de0);background-size:220% 100%;animation:authProgressFlow 1.2s linear infinite}
+@keyframes authProgressFlow{to{background-position:220% 0}}
 .auth-dan{display:none}.auth-dan.show{display:flex}.auth-logout{margin-top:18px}
 .private-profile{padding:18px;margin:16px 0;background:var(--surface);border:1px solid var(--line);border-radius:18px}.private-title{font-weight:950;margin-bottom:14px}
 .private-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.private-grid>div{padding:12px;border-radius:12px;background:var(--bg);display:flex;flex-direction:column;gap:6px;min-width:0}
@@ -342,8 +361,10 @@ body.auth-locked{overflow:hidden}body.auth-locked #authGate{display:flex}
 @media(prefers-reduced-motion:no-preference){.auth-shell{animation:authRise .55s cubic-bezier(.2,.8,.2,1) both}@keyframes authRise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}}
 </style>
 </head>
-<body>
-<div id="authGate" aria-label="ورود به باشگاه"><section class="auth-shell">
+<body class="auth-loading">
+<div id="authGate" aria-label="ورود به باشگاه">
+<div class="auth-loading-view" role="status" aria-live="polite"><div class="auth-loader-mark"><span>🥋</span></div><div class="auth-loading-kicker">IRAN ZAMIN · DOJANG ACCESS</div><h2>دروازه باشگاه در حال باز شدن است</h2><p>در حال بررسی نشان عضویت و آماده‌سازی میدان تمرین…</p><div class="auth-loader-track"><i></i></div></div>
+<section class="auth-shell">
 <div class="auth-top"><div class="auth-emblem">🥋</div><div class="auth-kicker">IRAN ZAMIN · DOJANG ACCESS</div><h1>ورود به میدان</h1><p>پروفایل هنرجویی خودت را بساز و وارد باشگاه شو</p></div>
 <div class="auth-switch"><button type="button" id="authLoginTab" class="active">ورود</button><button type="button" id="authSignupTab">ساخت حساب</button></div>
 <form class="auth-form" id="authForm" autocomplete="on"><div class="auth-fields">
@@ -352,7 +373,7 @@ body.auth-locked{overflow:hidden}body.auth-locked #authGate{display:flex}
 <div class="auth-field full auth-login" hidden><label for="authLoginPassword">رمز عبور</label><input id="authLoginPassword" type="password" autocomplete="current-password" minlength="8" placeholder="رمز عبور حساب" required disabled></div>
 <div class="auth-field auth-signup"><label for="authDisplay">نام نمایشی</label><input id="authDisplay" maxlength="40" placeholder="نام روی کارت"></div>
 <div class="auth-field auth-signup"><label for="authClub">نام باشگاه</label><input id="authClub" maxlength="60" placeholder="نام باشگاه شما"></div>
-</div><button class="auth-submit" id="authSubmit" type="submit">ورود به باشگاه</button><div class="auth-error" id="authError" role="alert"></div></form>
+</div><button class="auth-submit" id="authSubmit" type="submit">ورود به باشگاه</button><div class="auth-progress" role="status"><span>در حال ورود به میدان</span><i></i></div><div class="auth-error" id="authError" role="alert"></div></form>
 <div class="auth-bottom">اطلاعات حساب و رمز عبور در سامانه احراز هویت ذخیره می‌شود.</div>
 </section></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -385,8 +406,9 @@ function authModeSet(mode){
  $("#authPassword").disabled=mode!=="signup";$("#authPassword").required=mode==="signup";$("#authLoginPassword").disabled=mode!=="login";$("#authLoginPassword").required=mode==="login";
  $("#authSubmit").textContent=mode==="signup"?"ساخت حساب و ورود":"ورود به باشگاه";$("#authError").textContent="";
 }
-function showAuth(message=""){document.body.classList.add("auth-locked");authModeSet(authMode);$("#authError").textContent=message}
-function hideAuth(){document.body.classList.remove("auth-locked");$("#authError").textContent=""}
+function showAuth(message=""){document.body.classList.remove("auth-loading","auth-processing");document.body.classList.add("auth-locked");authModeSet(authMode);$("#authError").textContent=message}
+function showAuthLoading(){document.body.classList.remove("auth-locked","auth-processing");document.body.classList.add("auth-loading")}
+function hideAuth(){document.body.classList.remove("auth-locked","auth-loading","auth-processing");$("#authError").textContent=""}
 function authErrorText(error){const m=String(error?.message||"");if(/already registered|already exists|duplicate/i.test(m))return "این نام کاربری قبلاً ثبت شده است.";if(/Invalid login credentials/i.test(m))return "نام کاربری یا رمز عبور اشتباه است.";return "ورود انجام نشد. اطلاعات را بررسی کنید و دوباره تلاش کنید."}
 async function loadMember(user){
  STATE_KEY="dojang_"+user.id;S=Object.assign({},DEFAULT_STATE,readSavedState());
@@ -402,16 +424,21 @@ async function loadMember(user){
 }
 async function initAuth(){
  if(!window.supabase?.createClient){showAuth("اتصال سامانه ورود برقرار نشد. صفحه را دوباره بارگذاری کنید.");return}
- authClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+ showAuthLoading();
+ authClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  $("#authLoginTab").addEventListener("click",()=>authModeSet("login"));$("#authSignupTab").addEventListener("click",()=>authModeSet("signup"));
- $("#authForm").addEventListener("submit",submitAuth);authModeSet("login");showAuth();
- try{const {data,error}=await authClient.auth.getSession();if(error)throw error;if(data.session)await loadMember(data.session.user)}catch(e){showAuth("بازیابی حساب انجام نشد. اتصال اینترنت را بررسی کنید.")}
+ $("#authForm").addEventListener("submit",submitAuth);authModeSet("login");
+ try{
+  const {data,error}=await authClient.auth.getSession();if(error)throw error;
+  if(data.session){await loadMember(data.session.user)}
+  else{showAuth()}
+ }catch(e){showAuth("بازیابی حساب انجام نشد. اتصال اینترنت را بررسی کنید.")}
  authClient.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT"){PRIVATE_PROFILE=null;showAuth()}});
 }
 async function submitAuth(e){
  e.preventDefault();if(authBusy)return;const username=$("#authUsername").value.trim().toLowerCase(),password=authMode==="signup"?$("#authPassword").value:$("#authLoginPassword").value;
  if(!/^[a-z0-9_]{3,24}$/.test(username)){showAuth("نام کاربری باید ۳ تا ۲۴ حرف انگلیسی، عدد یا زیرخط باشد.");return}if(password.length<8){showAuth("رمز عبور باید حداقل ۸ کاراکتر باشد.");return}
- authBusy=true;$("#authSubmit").disabled=true;$("#authSubmit").textContent="در حال اتصال…";$("#authError").textContent="";
+ authBusy=true;document.body.classList.add("auth-processing");$("#authSubmit").disabled=true;$("#authSubmit").textContent="در حال اتصال…";$("#authError").textContent="";
  try{
   let user;
   if(authMode==="signup"){
@@ -424,7 +451,7 @@ async function submitAuth(e){
   }else{const {data,error}=await authClient.auth.signInWithPassword({email:authEmail(username),password});if(error)throw error;user=data.user}
   await loadMember(user);
  }catch(error){showAuth(/^(حساب|نام|دان)/.test(error.message||"")?error.message:authErrorText(error))}
- finally{authBusy=false;$("#authSubmit").disabled=false;$("#authSubmit").textContent=authMode==="signup"?"ساخت حساب و ورود":"ورود به باشگاه"}
+ finally{authBusy=false;document.body.classList.remove("auth-processing");$("#authSubmit").disabled=false;$("#authSubmit").textContent=authMode==="signup"?"ساخت حساب و ورود":"ورود به باشگاه"}
 }
 async function logoutUser(){const {error}=await authClient.auth.signOut();if(error){toast("خروج انجام نشد");return}PRIVATE_PROFILE=null;showAuth()}
 
