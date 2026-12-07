@@ -531,7 +531,7 @@ function shopHTML(q=""){
 }
 function podium(list){
   const top=list.slice(0,3),cs=["var(--gold)","var(--silver)","var(--bronze)"],hs=[124,88,64];
-  return`<div class="podium">${[1,0,2].filter(i=>top[i]).map(k=>{const x=top[k];return`<div class="pod p${k+1}" style="--c:${cs[k]}">${k===0?crown:""}<div class="av" style="--bc:${belt(x.b).c};color:${dark(x.b)?"#fff":"#111"}">${esc(String(x.n).trim().slice(0,1))}</div><span>${esc(x.n)}</span><small>${fa(x.p)} امتیاز</small><div class="blk" style="height:${hs[k]}px">${fa(k+1)}</div></div>`}).join("")}</div>`;
+  return`<div class="podium">${[1,0,2].filter(i=>top[i]).map(k=>{const x=top[k];return`<div class="pod p${k+1}" style="--c:${cs[k]}">${k===0?crown:""}<div class="av" style="--bc:var(--line);color:var(--ink)">${esc(String(x.n).trim().slice(0,1))}</div><span>${esc(x.n)}</span><small>${fa(x.p)} امتیاز</small><div class="blk" style="height:${hs[k]}px">${fa(k+1)}</div></div>`}).join("")}</div>`;
 }
 const allRank=()=>[...RANKING,{n:S.name,b:S.belt,p:S.pts,me:1}].sort((a,b)=>b.p-a.p);
 function formCards(arr,q=""){const term=q.trim().toLocaleLowerCase("fa");const numberTerm=term.replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));const list=arr.map((x,i)=>({x,i})).filter(({x,i})=>!term||String(i+1).includes(numberTerm)||x.n.toLocaleLowerCase("fa").includes(term));const count=$("#formCount");if(count)count.textContent=fa(list.length)+" فرم";return list.length?list.map(({x,i})=>`<button class="form-tile" data-form-detail="${i}"><span class="num">${fa(i+1)}</span><b>${x.n}</b></button>`).join(""):emptyBox("فرمی پیدا نشد","شماره یا نام دیگری را جستجو کنید.");}
@@ -576,7 +576,7 @@ const views={
     return`<h1>کارنامه من</h1><p class="lead">کارت ورزشکار شما</p>
     <div class="card tilt ath"><div class="holo"></div><div class="l"><div><div class="cl">${esc(S.club)}</div><div class="nm">${esc(S.name)}</div></div>
       <div><span class="ch">کارت رسمی هنرجو</span><div style="font-size:13px;color:#b9c6f0;margin-top:8px">${fa(S.pts)} امتیاز · ${fa(S.g+S.s+S.b)} مدال</div><div class="bc"></div><div class="sn">TKD-${String(S.pts).padStart(4,"0")}</div></div></div>
-      <div class="r">${TAEGEUK}${beltSVG(S.belt,"bt")}</div></div>
+      <div class="r">${TAEGEUK}</div></div>
 
 
     <div class="card private-profile"><div class="private-title">اطلاعات خصوصی پروفایل</div><div class="private-grid"><div><small>نام کاربری</small><b>${esc(PRIVATE_PROFILE?.username||"—")}</b></div><div><small>رده کمربندی</small><b>${belt(S.belt).n}${S.belt==="black"&&PRIVATE_PROFILE?.dan?" · دان "+PRIVATE_PROFILE.dan:""}</b></div></div><button class="auth-logout" type="button" data-auth-logout>خروج از حساب</button></div><div class="head"><h2>امتیاز و مدال‌ها</h2></div>
