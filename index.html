@@ -529,30 +529,32 @@ const sheets={
   show:()=>SHOW.map((x,i)=>`<div class="row" style="--c:var(--red)"><div class="no">${fa(i+1)}</div><div class="n">${x.n}<small>سطح ${dots(lvl(x.p))}</small></div><div class="pts">${STAR}${fa(x.p)}</div></div>`).join("")
 };
 const titles={fee:"شهریه",terms:"اصطلاحات کمربندها",show:"حرکات نمایشی"};
-let cur=null;
+let cur=null,activeSheet=null,restoringHistory=false;
+function appSnapshot(){return {dojangApp:true,data:JSON.parse(JSON.stringify(S)),sheet:activeSheet?JSON.parse(JSON.stringify(activeSheet)):null};}
+function recordAppStep(){if(!restoringHistory)history.pushState(appSnapshot(),"","#app");}
 function openSheet(k){
-  cur=k;
+  cur=k;activeSheet={type:"sheet",key:k};
   $("#sheet").innerHTML=`<div class="sh"><h2>${titles[k]}</h2><button class="x" id="close" aria-label="بستن">${I("x")}</button></div>${sheets[k]()}`;
-  showVeil();
+  showVeil();recordAppStep();
   const d=$("#debt");if(d)d.oninput=()=>{S.debt=+d.value.replace(/[^\d]/g,"")||0;save();$("#feeBtn").classList.toggle("hot",S.debt>0)};
 }
 let lockedScrollY=0,bodyScrollStyles=null;
 function showVeil(){if(!$("#veil").classList.contains("on")){lockedScrollY=window.scrollY||window.pageYOffset;bodyScrollStyles={position:document.body.style.position,top:document.body.style.top,left:document.body.style.left,right:document.body.style.right,width:document.body.style.width,overflow:document.body.style.overflow};document.body.style.position="fixed";document.body.style.top=`-${lockedScrollY}px`;document.body.style.left="0";document.body.style.right="0";document.body.style.width="100%";document.body.style.overflow="hidden";}$("#veil").classList.add("on")}
-const closeSheet=()=>{$("#veil").classList.remove("on");if(bodyScrollStyles){Object.assign(document.body.style,bodyScrollStyles);bodyScrollStyles=null;window.scrollTo(0,lockedScrollY)}cur=null};
-function openNotices(){$("#sheet").innerHTML=`<div class="sh"><h2>همه اطلاعیه‌ها</h2><button class="x" id="close">${I("x")}</button></div><div class="notice-list">${NEWS.map(n=>`<div class="notice-item"><div class="notice-date">${n.d}<br>${n.m}</div><div><small style="color:${n.c};font-weight:900">${n.k}</small><p>${n.t}</p></div></div>`).join("")}</div>`;showVeil()}
-function openMoveList(id,dan){const items=MOVES.map((m,i)=>({m,i})).filter(x=>x.m.b===id);$("#sheet").innerHTML=`<div class="sh"><h2>${id==="black"?"کمربند مشکی — دان "+fa(dan):"کمربند "+belt(id).n}</h2><button class="x" id="close">${I("x")}</button></div>${id==="black"?'<div class="dan-list">'+Array.from({length:9},(_,i)=>`<button data-dan="${i+1}">دان ${fa(i+1)}</button>`).join("")+'</div>':""}<div class="notice-list">${items.length?items.map(({m,i})=>`<button class="row" data-move-detail="${i}"><div class="no">${fa(i+1)}</div><div class="n">${m.n}</div>${I("chev")}</button>`).join(""):emptyBox("محتوای این دان در حال تکمیل است","تکنیک‌های اختصاصی هنوز ثبت نشده‌اند.")}</div>`;showVeil()}
-function openMoveDetail(i){const m=MOVES[i],d=MOVE_DETAILS[i],done=(S.completedMoves||[]).includes(i);$("#sheet").innerHTML=`<div class="sh"><h2>${m.n}</h2><button class="x" id="close">${I("x")}</button></div><div class="detail-block"><b>نام حرکت</b><p>${m.n}</p></div><div class="detail-block"><b>نحوه اجرا</b><p>${d.how}</p></div><label class="done-row"><input type="checkbox" data-move-done="${i}" ${done?"checked":""}> حرکت را اجرا کردم</label><small>ثبت انجام حرکت ذخیره می‌شود؛ امتیازدهی بعداً از پنل مدیریت تنظیم خواهد شد.</small>`;showVeil()}
-function openFormDetail(i){const f=FORMS[i],d=FORM_DETAILS[i];$("#sheet").innerHTML=`<div class="sh"><h2>${f.n}</h2><button class="x" id="close">${I("x")}</button></div><div class="symbol"><b>نماد و مفهوم فرم</b><p>${d.symbol}</p></div><div class="detail-block"><b>نحوه اجرا</b><p>${d.how}</p></div><small>ترتیب دقیق تکنیک‌ها را مطابق الگوی رسمی و آموزش مربی دنبال کنید.</small>`;showVeil()}
+const closeSheet=()=>{if(!restoringHistory&&activeSheet){history.back();return;}$("#veil").classList.remove("on");if(bodyScrollStyles){Object.assign(document.body.style,bodyScrollStyles);bodyScrollStyles=null;window.scrollTo(0,lockedScrollY)}cur=null;activeSheet=null};
+function openNotices(){activeSheet={type:"notices"};$("#sheet").innerHTML=`<div class="sh"><h2>همه اطلاعیه‌ها</h2><button class="x" id="close">${I("x")}</button></div><div class="notice-list">${NEWS.map(n=>`<div class="notice-item"><div class="notice-date">${n.d}<br>${n.m}</div><div><small style="color:${n.c};font-weight:900">${n.k}</small><p>${n.t}</p></div></div>`).join("")}</div>`;showVeil();recordAppStep()}
+function openMoveList(id,dan){activeSheet={type:"moves",id,dan:dan||null};const items=MOVES.map((m,i)=>({m,i})).filter(x=>x.m.b===id);$("#sheet").innerHTML=`<div class="sh"><h2>${id==="black"?"کمربند مشکی — دان "+fa(dan):"کمربند "+belt(id).n}</h2><button class="x" id="close">${I("x")}</button></div>${id==="black"?'<div class="dan-list">'+Array.from({length:9},(_,i)=>`<button data-dan="${i+1}">دان ${fa(i+1)}</button>`).join("")+'</div>':""}<div class="notice-list">${items.length?items.map(({m,i})=>`<button class="row" data-move-detail="${i}"><div class="no">${fa(i+1)}</div><div class="n">${m.n}</div>${I("chev")}</button>`).join(""):emptyBox("محتوای این دان در حال تکمیل است","تکنیک‌های اختصاصی هنوز ثبت نشده‌اند.")}</div>`;showVeil();recordAppStep()}
+function openMoveDetail(i){activeSheet={type:"moveDetail",i};const m=MOVES[i],d=MOVE_DETAILS[i],done=(S.completedMoves||[]).includes(i);$("#sheet").innerHTML=`<div class="sh"><h2>${m.n}</h2><button class="x" id="close">${I("x")}</button></div><div class="detail-block"><b>نام حرکت</b><p>${m.n}</p></div><div class="detail-block"><b>نحوه اجرا</b><p>${d.how}</p></div><label class="done-row"><input type="checkbox" data-move-done="${i}" ${done?"checked":""}> حرکت را اجرا کردم</label><small>ثبت انجام حرکت ذخیره می‌شود؛ امتیازدهی بعداً از پنل مدیریت تنظیم خواهد شد.</small>`;showVeil();recordAppStep()}
+function openFormDetail(i){activeSheet={type:"formDetail",i};const f=FORMS[i],d=FORM_DETAILS[i];$("#sheet").innerHTML=`<div class="sh"><h2>${f.n}</h2><button class="x" id="close">${I("x")}</button></div><div class="symbol"><b>نماد و مفهوم فرم</b><p>${d.symbol}</p></div><div class="detail-block"><b>نحوه اجرا</b><p>${d.how}</p></div><small>ترتیب دقیق تکنیک‌ها را مطابق الگوی رسمی و آموزش مربی دنبال کنید.</small>`;showVeil();recordAppStep()}
 
 document.addEventListener("click",e=>{
   if(e.target.id==="veil")return closeSheet();
   const t=e.target.closest("button");if(!t)return;
   const d=t.dataset;
   if(t.id==="close")return closeSheet();
-  if(t.id==="meBtn"){S.tab="profile";save();return render()}
-  if(d.subGo){S.tab="learn";S.sub=d.subGo;save();return render()}
-  if(d.tab){S.tab=d.tab;save();return render()}
-  if(d.sub){S.sub=d.sub;save();return render()}
+  if(t.id==="meBtn"){S.tab="profile";save();render();recordAppStep();return}
+  if(d.subGo){S.tab="learn";S.sub=d.subGo;save();render();recordAppStep();return}
+  if(d.tab){S.tab=d.tab;save();render();recordAppStep();return}
+  if(d.sub){S.sub=d.sub;save();render();recordAppStep();return}
   if(d.cat!==undefined){S.cat=d.cat;save();return render(1)}
   if(d.belt){S.belt=d.belt;save();toast("کمربند "+belt(d.belt).n+" ثبت شد");return render(1)}
   if(d.m){S[d.m]=Math.max(0,S[d.m]+ +d.d);save();return render(1)}
@@ -589,6 +591,17 @@ addEventListener("scroll",()=>{
   $("#sp").style.width=(p*100)+"%";document.body.classList.toggle("sc",h.scrollTop>20);
 },{passive:true});
 render();
+history.replaceState(appSnapshot(),"","#app");
+addEventListener("popstate",e=>{
+  if(!e.state||!e.state.dojangApp){history.pushState(appSnapshot(),"","#app");return;}
+  restoringHistory=true;
+  $("#veil").classList.remove("on");
+  if(bodyScrollStyles){Object.assign(document.body.style,bodyScrollStyles);bodyScrollStyles=null;window.scrollTo(0,lockedScrollY);}
+  S=e.state.data||S;save();activeSheet=null;cur=null;render();
+  const sh=e.state.sheet;
+  if(sh){if(sh.type==="sheet")openSheet(sh.key);else if(sh.type==="notices")openNotices();else if(sh.type==="moves")openMoveList(sh.id,sh.dan);else if(sh.type==="moveDetail")openMoveDetail(sh.i);else if(sh.type==="formDetail")openFormDetail(sh.i);}
+  restoringHistory=false;
+},{passive:true});
 </script>
 </body>
 </html>
