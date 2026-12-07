@@ -691,7 +691,7 @@ function subscribeClubContent(){
  if(realtimeContentChannel)authClient.removeChannel(realtimeContentChannel);
  realtimeContentChannel=authClient.channel("club-content-live")
   .on("postgres_changes",{event:"*",schema:"public",table:"club_content",filter:"content_key=eq.main"},async()=>{
-   try{await loadClubContent();if(activeSheet?.type==="sheet"&&cur)openSheet(cur);else if(!activeSheet)render(1)}catch(e){console.warn("Shared content refresh failed",e)}
+   try{await loadClubContent();if(activeSheet?.type==="sheet"&&cur)openSheet(cur);else if(activeSheet?.type==="notices")openNotices();else if(activeSheet?.type==="moves")openMoveList(activeSheet.id,activeSheet.dan);else if(activeSheet?.type==="moveDetail")openMoveDetail(activeSheet.i);else if(activeSheet?.type==="formDetail")openFormDetail(activeSheet.i);else if(!activeSheet)render(1)}catch(e){console.warn("Shared content refresh failed",e)}
   }).subscribe();
 }
 async function saveContentItem(key,beltId,index){
