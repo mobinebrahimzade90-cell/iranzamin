@@ -533,10 +533,8 @@ const TERMS={
   red:[["سونبه","هنرجوی ارشد"],["هوگو","محافظ بدن"],["تی","کمربند"]],
   black:[["دان","درجه مشکی"],["کوکی‌وان","مرکز جهانی تکواندو"],["گرندماستر","پیشکسوت"]]
 };
-const SHOW=[
-  {n:"شکستن تخته با ضربه پرشی",p:50},{n:"ضربه چرخشی ۳۶۰ درجه",p:60},
-  {n:"دو ضربه پرشی پشت‌سرهم",p:70},{n:"شکستن چندتخته",p:90}
-];
+const SHOW=[];
+const CHALLENGES=[];
 const NEWS=[];
 const TIP="پیش از هر ضربه، زانوی پای تکیه‌گاه را کمی خم کنید تا تعادل و سرعت چرخش بیشتر شود.";
 /* ================================================================== */
@@ -651,9 +649,9 @@ function adminPanelHTML(){
  return `<section class="admin-panel"><button type="button" class="admin-back" data-admin-back>← بازگشت به انتخاب پروفایل</button><div class="admin-panel-head"><div><h1>پنل ادمین</h1><p class="lead">مدیریت هنرجویان و درخواست‌های عضویت</p></div></div><div class="admin-switch"><button type="button" data-admin-section="members" aria-pressed="${adminPanelSection==="members"}">هنرجوها</button><button type="button" data-admin-section="requests" aria-pressed="${adminPanelSection==="requests"}">درخواست عضویت <span>(${fa(ADMIN_REQUESTS.length)})</span></button></div>${adminPanelSection==="members"?membersView:requestsView}</section>`;
 }
 
-const contentTitles={notices:"اطلاعیه‌ها",moves:"حرکات",forms:"فرم‌ها",terms:"اصطلاحات",shop:"تجهیزات"};
-function contentArray(key,beltId){return key==="terms"?(TERMS[beltId]||[]):({notices:NEWS,moves:MOVES,forms:FORMS,shop:SHOP}[key]||[])}
-function contentSummary(key,x){return key==="notices"?(x.t||""):key==="terms"?(x[1]||""):key==="shop"?(x.d||""):key==="moves"?(x.b?("کمربند "+belt(x.b).n):""):(x.b?("کمربند "+belt(x.b).n):"")}
+const contentTitles={notices:"اطلاعیه‌ها",moves:"حرکات",forms:"فرم‌ها",terms:"اصطلاحات",shop:"تجهیزات",challenges:"چالش‌های آموزشی"};
+function contentArray(key,beltId){return key==="terms"?(Array.isArray(TERMS[beltId])?TERMS[beltId]:(TERMS[beltId]=[])):({notices:NEWS,moves:MOVES,forms:FORMS,shop:SHOP,challenges:CHALLENGES}[key]||[])}
+function contentSummary(key,x){return key==="notices"?(x.t||""):key==="terms"?(x[1]||""):key==="shop"?(x.d||""):key==="challenges"?(x.d||"چالش آموزشی"):key==="moves"?(x.b?("کمربند "+belt(x.b).n):""):(x.b?("کمربند "+belt(x.b).n):"")}
 function renderContentManager(key,beltId= "white",editIndex=null){
  if(!IS_ADMIN)return toast("دسترسی ندارید");
  const arr=contentArray(key,beltId),title=contentTitles[key]||"مدیریت محتوا";
@@ -664,6 +662,7 @@ function renderContentManager(key,beltId= "white",editIndex=null){
  if(key==="moves"||key==="forms")fields=`<label>نام مورد<input id="ceTitle" maxlength="90" value="${esc(item?.n||"")}" required></label><label>امتیاز<input id="cePoints" type="number" min="0" max="1000" value="${Number(item?.p)||0}"></label><label>کمربند<select id="ceBelt">${BELTS.map(b=>`<option value="${b.id}" ${(item?.b||"white")===b.id?"selected":""}> ${b.n}</option>`).join("")}</select></label>${key==="moves"?`<label>توضیح نمایش‌داده‌شده<textarea id="ceBody" maxlength="600">${esc(MOVE_DETAILS[editIndex]?.how||"")}</textarea></label>`:`<label>مفهوم فرم<textarea id="ceSymbol" maxlength="400">${esc(FORM_DETAILS[editIndex]?.symbol||"")}</textarea></label><label>توضیح فرم<textarea id="ceBody" maxlength="600">${esc(FORM_DETAILS[editIndex]?.how||"")}</textarea></label>`}`;
  if(key==="terms")fields=`<label>واژه<input id="ceTitle" maxlength="60" value="${esc(item?.[0]||"")}" required></label><label>معنی<textarea id="ceBody" maxlength="240" required>${esc(item?.[1]||"")}</textarea></label>`;
  if(key==="shop")fields=`<label>نام محصول<input id="ceTitle" maxlength="90" value="${esc(item?.n||"")}" required></label><label>قیمت (تومان)<input id="cePoints" type="number" min="0" max="1000000000" value="${Number(item?.p)||0}"></label><label>دسته‌بندی<input id="ceCategory" maxlength="40" value="${esc(item?.c||"")}" ></label><label>توضیح<textarea id="ceBody" maxlength="500">${esc(item?.d||"")}</textarea></label><label>نشانی تصویر<input id="ceImage" type="url" maxlength="500" value="${esc(item?.img||"")}" placeholder="https://..."></label>`;
+ if(key==="challenges")fields=`<label>عنوان چالش آموزشی<input id="ceTitle" maxlength="70" value="${esc(item?.n||"")}" required></label><label>شرح فعالیت آموزشی<textarea id="ceBody" maxlength="350" placeholder="مثلاً مرور و یادگیری پنج اصطلاح تکواندو">${esc(item?.d||"")}</textarea></label><small class="lead">این بخش فقط برای فعالیت‌های آموزشی و ذهنی است؛ چالش‌های بدنی یا پرخطر پذیرفته نمی‌شوند.</small>`;
  $("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">مدیریت ${title}</h2><button class="x" id="close" aria-label="بستن">${I("x")}</button></div>${key==="terms"?`<label class="content-admin-form">کمربند<select id="ceBeltFilter" data-content-belt-filter>${BELTS.map(b=>`<option value="${b.id}" ${b.id===beltId?"selected":""}>${b.n}</option>`).join("")}</select></label>`:""}<div class="content-admin-head"><h3>${editIndex===null?"فهرست موارد":"ویرایش مورد"}</h3>${editIndex===null?'<button class="content-admin-btn" data-content-add="'+key+'" data-content-belt="'+beltId+'">＋ افزودن</button>':'<button class="content-admin-btn" data-content-cancel="'+key+'" data-content-belt="'+beltId+'">بازگشت به فهرست</button>'}</div>${editIndex===null?(rows||emptyBox("هنوز موردی ثبت نشده است","برای شروع، مورد جدید اضافه کنید.")):`<form class="content-admin-form" id="contentEditForm" data-content-key="${key}" data-content-belt="${beltId}" data-content-index="${editIndex===null?"":editIndex}">${fields}<button class="content-admin-save" type="submit">ذخیره تغییرات</button></form>`}`;
  if(!$("#veil").classList.contains("on")){showVeil();recordAppStep();}
  if(key==="terms"){$("#ceBeltFilter").onchange=()=>renderContentManager("terms",$("#ceBeltFilter").value);}
@@ -671,7 +670,7 @@ function renderContentManager(key,beltId= "white",editIndex=null){
 async function persistClubContent(){
  if(!IS_ADMIN)throw new Error("دسترسی مدیریت محتوا ندارید.");
  const {data,error:userError}=await authClient.auth.getUser();if(userError||!data.user)throw new Error("نشست کاربری معتبر نیست.");
- const content={notices:NEWS,moves:MOVES,moveDetails:MOVE_DETAILS,forms:FORMS,formDetails:FORM_DETAILS,terms:TERMS,shop:SHOP};
+ const content={notices:NEWS,moves:MOVES,moveDetails:MOVE_DETAILS,forms:FORMS,formDetails:FORM_DETAILS,terms:TERMS,shop:SHOP,challenges:CHALLENGES};
  const {error}=await authClient.from("club_content").upsert({content_key:"main",content,updated_by:data.user.id},{onConflict:"content_key"});
  if(error)throw error;
 }
@@ -680,8 +679,9 @@ async function loadClubContent(){
  if(error)throw error;
  const c=data?.content||{};
  const replace=(target,source)=>{if(Array.isArray(source))target.splice(0,target.length,...source)};
- replace(NEWS,c.notices);replace(MOVES,c.moves);replace(MOVE_DETAILS,c.moveDetails);replace(FORMS,c.forms);replace(FORM_DETAILS,c.formDetails);replace(SHOP,c.shop);
+ replace(NEWS,c.notices);replace(MOVES,c.moves);replace(MOVE_DETAILS,c.moveDetails);replace(FORMS,c.forms);replace(FORM_DETAILS,c.formDetails);replace(SHOP,c.shop);replace(CHALLENGES,c.challenges);
  if(c.terms&&typeof c.terms==="object")for(const b of BELTS)if(Array.isArray(c.terms[b.id]))TERMS[b.id]=c.terms[b.id];
+ for(const b of BELTS)if(!Array.isArray(TERMS[b.id]))TERMS[b.id]=[];
 }
 async function saveContentItem(key,beltId,index){
  if(!IS_ADMIN)return toast("دسترسی ندارید");
@@ -694,7 +694,8 @@ async function saveContentItem(key,beltId,index){
    index===null?NEWS.unshift(obj):NEWS.splice(index,1,obj);
   }else if(key==="terms"){
    const obj=[val("ceTitle"),val("ceBody")];if(!obj[0]||!obj[1])throw new Error("واژه و معنی را کامل کنید.");
-   index===null?TERMS[beltId].push(obj):TERMS[beltId].splice(index,1,obj);
+   if(!Array.isArray(TERMS[beltId]))TERMS[beltId]=[];
+   index===null?TERMS[beltId].push(obj):TERMS[beltId].splice(Math.max(0,index),1,obj);
   }else if(key==="moves"||key==="forms"){
    const obj={n:val("ceTitle"),p:Math.max(0,Math.min(1000,Number(val("cePoints"))||0)),b:val("ceBelt")||"white"};
    if(!obj.n)throw new Error("نام مورد را وارد کنید.");
@@ -709,6 +710,11 @@ async function saveContentItem(key,beltId,index){
    const obj={n:val("ceTitle"),p:Math.max(0,Number(val("cePoints"))||0),c:val("ceCategory"),d:val("ceBody"),img:val("ceImage")};
    if(!obj.n)throw new Error("نام محصول را وارد کنید.");
    index===null?SHOP.push(obj):SHOP.splice(index,1,obj);
+  }else if(key==="challenges"){
+   const obj={n:val("ceTitle"),d:val("ceBody"),kind:"learning"};
+   if(!obj.n||!obj.d)throw new Error("عنوان و شرح چالش آموزشی را کامل کنید.");
+   if(/پرش|شکستن تخته|ضربه پرشی|چرخشی|مبارزه|درگیری|ارتفاع|آتش|سلاح|شکستن چندتخته|پرتاب|آسیب/i.test(obj.n+" "+obj.d))throw new Error("فقط چالش‌های آموزشی و ذهنی قابل ثبت هستند.");
+   index===null?CHALLENGES.push(obj):CHALLENGES.splice(index,1,obj);
   }
   await persistClubContent();toast("تغییرات ذخیره شد");renderContentManager(key,beltId);
  }catch(e){toast(e.message||"ذخیره انجام نشد")}
@@ -817,12 +823,12 @@ const sheets={
     return`<div class="fee-table"><div class="fee-line fee-head"><span>ماه</span><span>مبلغ بدهی</span></div>${records.map(item=>{const amount=Math.max(0,Number(item.amount)||0);return`<div class="fee-line"><b>${esc(item.month||"—")}</b><span>${fa(amount)} تومان</span></div>`}).join("")}<div class="fee-grand-total"><b>جمع کل</b><strong>${fa(grandTotal)} تومان</strong></div></div>`;
   },
   terms:()=>{const k=S.tb||S.belt;return`<div class="chips">${BELTS.map(b=>`<button data-tb="${b.id}" aria-pressed="${k===b.id}" style="--c:${b.c};--tc:${dark(b.id)?"#fff":"#111"}">${b.n}</button>`).join("")}</div>${(TERMS[k]||[]).map((t,i)=>`<div class="row" style="--c:${belt(k).c}"><div class="no">${fa(i+1)}</div><div class="n">${t[0]}</div><span style="color:var(--mute);font-weight:700">${t[1]}</span></div>`).join("")}`},
-  show:()=>SHOW.map((x,i)=>`<div class="row" style="--c:var(--red)"><div class="no">${fa(i+1)}</div><div class="n">${x.n}<small>سطح ${dots(lvl(x.p))}</small></div><div class="pts">${STAR}${fa(x.p)}</div></div>`).join("")
+  show:()=>`<div class="sh"><h2 id="sheetTitle">چالش‌های آموزشی</h2>${IS_ADMIN?'<button class="content-admin-btn" data-content-manage="challenges">＋ مدیریت و افزودن</button>':""}<button class="x" id="close" aria-label="بستن">${I("x")}</button></div>${CHALLENGES.length?CHALLENGES.map((x,i)=>`<div class="row" style="--c:var(--red)"><div class="no">${fa(i+1)}</div><div class="n">${esc(x.n)}<small>${esc(x.d||"")}</small></div></div>`).join(""):emptyBox("هنوز چالشی ثبت نشده است","چالش‌های آموزشی بعداً توسط مدیریت اضافه می‌شوند.")}`
 };
-const titles={fee:"شهریه",terms:"اصطلاحات کمربندها",show:"حرکات نمایشی"};
-let cur=null,activeSheet=null,restoringHistory=false;
+const titles={fee:"شهریه",terms:"اصطلاحات کمربندها",show:"چالش‌های آموزشی"};
+let cur=null,activeSheet=null,restoringHistory=false,sheetHistoryActive=false;
 function appSnapshot(){return {dojangApp:true,data:JSON.parse(JSON.stringify(S)),sheet:activeSheet?JSON.parse(JSON.stringify(activeSheet)):null};}
-function recordAppStep(){if(!restoringHistory)history.pushState(appSnapshot(),"","#app");}
+function recordAppStep(){if(restoringHistory)return;const snap=appSnapshot();if(activeSheet&&sheetHistoryActive){history.replaceState(snap,"","#app");return;}history.pushState(snap,"","#app");if(activeSheet)sheetHistoryActive=true;}
 function openSheet(k){
   cur=k;activeSheet={type:"sheet",key:k};
   $("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">${titles[k]}</h2><button class="x" id="close" aria-label="بستن">${I("x")}</button></div>${sheets[k]()}`;
@@ -830,7 +836,7 @@ function openSheet(k){
 }
 let lockedScrollY=0,bodyScrollStyles=null,lastFocusedElement=null;
 function showVeil(){if(!$("#veil").classList.contains("on")){if(!restoringHistory)lastFocusedElement=document.activeElement;lockedScrollY=window.scrollY||window.pageYOffset;bodyScrollStyles={position:document.body.style.position,top:document.body.style.top,left:document.body.style.left,right:document.body.style.right,width:document.body.style.width,overflow:document.body.style.overflow};document.body.style.position="fixed";document.body.style.top=`-${lockedScrollY}px`;document.body.style.left="0";document.body.style.right="0";document.body.style.width="100%";document.body.style.overflow="hidden";}$("#veil").classList.add("on");const first=$("#sheet").querySelector("button:not([disabled]),input:not([disabled]),a[href]");(first||$("#sheet")).focus({preventScroll:true});}
-const closeSheet=()=>{if(!restoringHistory&&activeSheet){history.back();return;}$("#veil").classList.remove("on");if(bodyScrollStyles){Object.assign(document.body.style,bodyScrollStyles);bodyScrollStyles=null;window.scrollTo(0,lockedScrollY)}cur=null;activeSheet=null};
+const closeSheet=()=>{if(!restoringHistory&&activeSheet&&sheetHistoryActive){history.back();return;}$("#veil").classList.remove("on");sheetHistoryActive=false;if(bodyScrollStyles){Object.assign(document.body.style,bodyScrollStyles);bodyScrollStyles=null;window.scrollTo(0,lockedScrollY)}cur=null;activeSheet=null};
 function openNotices(){activeSheet={type:"notices"};$("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">همه اطلاعیه‌ها</h2>${IS_ADMIN?'<button class="content-admin-btn" data-content-manage="notices">＋ افزودن</button>':""}<button class="x" id="close" aria-label="بستن">${I("x")}</button></div><div class="notice-list">${NEWS.map(n=>`<div class="notice-item"><div class="notice-date">${n.d}<br>${n.m}</div><div><small style="color:${n.c};font-weight:900">${n.k}</small><p>${n.t}</p></div></div>`).join("")}</div>`;showVeil();recordAppStep()}
 function openMoveList(id,dan){activeSheet={type:"moves",id,dan:dan||null};const items=MOVES.map((m,i)=>({m,i})).filter(x=>x.m.b===id&&(!dan||x.m.dan===dan));const heading=id==="black"?(dan?"کمربند مشکی — دان "+fa(dan):"کمربند مشکی"):"کمربند "+belt(id).n;$("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">${heading}</h2>${IS_ADMIN?'<button class="content-admin-btn" data-content-manage="moves">مدیریت</button>':""}<button class="x" id="close" aria-label="بستن">${I("x")}</button></div>${id==="black"?'<div class="dan-list">'+Array.from({length:9},(_,i)=>`<button data-dan="${i+1}">دان ${fa(i+1)}</button>`).join("")+'</div>':""}<div class="notice-list">${items.length?items.map(({m,i})=>`<button class="row" data-move-detail="${i}"><div class="no">${fa(i+1)}</div><div class="n">${m.n}</div>${I("chev")}</button>`).join(""):emptyBox("محتوای این دان در حال تکمیل است","تکنیک‌های اختصاصی هنوز ثبت نشده‌اند.")}</div>`;showVeil();recordAppStep()}
 function openMoveDetail(i){activeSheet={type:"moveDetail",i};const m=MOVES[i],d=MOVE_DETAILS[i],done=(S.completedMoves||[]).includes(i);$("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">${m.n}</h2><button class="x" id="close" aria-label="بستن">${I("x")}</button></div><div class="detail-block"><b>نام حرکت</b><p>${m.n}</p></div><div class="detail-block"><b>نحوه اجرا</b><p>${d.how}</p></div><label class="done-row"><input type="checkbox" data-move-done="${i}" ${done?"checked":""}> حرکت را اجرا کردم</label><small>ثبت انجام حرکت ذخیره می‌شود؛ امتیازدهی بعداً از پنل مدیریت تنظیم خواهد شد.</small>`;showVeil();recordAppStep()}
@@ -856,11 +862,12 @@ document.addEventListener("click",e=>{
     if(!IS_ADMIN)return toast("دسترسی ندارید");
     const key=d.contentKey,beltId=d.contentBelt||"white",i=+d.contentDelete;
     if(!confirm("این مورد برای همه هنرجویان حذف شود؟"))return;
-    if(key==="terms")TERMS[beltId].splice(i,1);
+    if(key==="terms"){if(!Array.isArray(TERMS[beltId]))TERMS[beltId]=[];TERMS[beltId].splice(i,1);}
     else if(key==="moves"){MOVES.splice(i,1);MOVE_DETAILS.splice(i,1)}
     else if(key==="forms"){FORMS.splice(i,1);FORM_DETAILS.splice(i,1)}
     else if(key==="notices")NEWS.splice(i,1);
     else if(key==="shop")SHOP.splice(i,1);
+   else if(key==="challenges")CHALLENGES.splice(i,1);
     persistClubContent().then(()=>{toast("مورد حذف شد");renderContentManager(key,beltId)}).catch(e=>toast(e.message||"حذف انجام نشد"));return;
   }
   if(d.authLogout){logoutUser();return}
@@ -910,7 +917,7 @@ history.replaceState(appSnapshot(),"","#app");
 initAuth();
 addEventListener("popstate",e=>{
   if(!e.state||!e.state.dojangApp){history.pushState(appSnapshot(),"","#app");return;}
-  restoringHistory=true;
+  restoringHistory=true;sheetHistoryActive=false;
   $("#veil").classList.remove("on");
   if(bodyScrollStyles){Object.assign(document.body.style,bodyScrollStyles);bodyScrollStyles=null;window.scrollTo(0,lockedScrollY);}
   S=e.state.data||S;save();activeSheet=null;cur=null;render();
