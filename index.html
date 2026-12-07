@@ -449,7 +449,7 @@ function authModeSet(mode){
 function showAuth(message=""){document.body.classList.remove("auth-loading","auth-processing");document.body.classList.add("auth-locked");authModeSet(authMode);$("#authError").textContent=message}
 function showAuthLoading(){document.body.classList.remove("auth-locked","auth-processing");document.body.classList.add("auth-loading")}
 function hideAuth(){document.body.classList.remove("auth-locked","auth-loading","auth-processing");$("#authError").textContent=""}
-function authErrorText(error){const m=String(error?.message||"");if(/already registered|already exists|duplicate/i.test(m))return "این نام کاربری قبلاً ثبت شده است.";if(/Invalid login credentials/i.test(m))return "نام کاربری یا رمز عبور اشتباه است.";return "ورود انجام نشد. اطلاعات را بررسی کنید و دوباره تلاش کنید."}
+function authErrorText(error){const m=String(error?.message||"");if(/already registered|already exists|duplicate|unique constraint|user already exists/i.test(m))return "این نام کاربری قبلاً در باشگاه ثبت شده؛ یک نام کاربری دیگر انتخاب کن.";if(/Invalid login credentials/i.test(m))return "نام کاربری یا رمز عبور اشتباه است.";return "ورود انجام نشد. اطلاعات را بررسی کنید و دوباره تلاش کنید."}
 async function loadMember(user){
  const access=await authClient.rpc("get_my_membership_status");
  if(access.error)throw new Error("وضعیت عضویت بررسی نشد. دوباره تلاش کنید.");
