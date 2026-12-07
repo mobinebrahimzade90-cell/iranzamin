@@ -342,8 +342,6 @@ body.auth-locked{overflow:hidden}body.auth-locked #authGate{display:flex}
 <div class="auth-field full auth-login" hidden><label for="authLoginPassword">رمز عبور</label><input id="authLoginPassword" type="password" autocomplete="current-password" minlength="8" placeholder="رمز عبور حساب" required disabled></div>
 <div class="auth-field auth-signup"><label for="authDisplay">نام نمایشی</label><input id="authDisplay" maxlength="40" placeholder="نام روی کارت"></div>
 <div class="auth-field auth-signup"><label for="authClub">نام باشگاه</label><input id="authClub" maxlength="60" placeholder="نام باشگاه شما"></div>
-<div class="auth-field full auth-signup"><label for="authBelt">رده کمربندی</label><select id="authBelt"><option value="white">سفید</option><option value="yellow">زرد</option><option value="green">سبز</option><option value="blue">آبی</option><option value="red">قرمز</option><option value="black">مشکی</option></select></div>
-<div class="auth-field full auth-signup auth-dan" id="authDanWrap"><label for="authDan">دان کمربند مشکی</label><select id="authDan"><option value="">انتخاب دان</option><option value="1">دان 1</option><option value="2">دان 2</option><option value="3">دان 3</option><option value="4">دان 4</option><option value="5">دان 5</option><option value="6">دان 6</option><option value="7">دان 7</option><option value="8">دان 8</option><option value="9">دان 9</option></select></div>
 </div><button class="auth-submit" id="authSubmit" type="submit">ورود به باشگاه</button><div class="auth-error" id="authError" role="alert"></div></form>
 <div class="auth-bottom">اطلاعات حساب و رمز عبور در سامانه احراز هویت ذخیره می‌شود.</div>
 </section></div>
@@ -390,7 +388,6 @@ async function initAuth(){
  if(!window.supabase?.createClient){showAuth("اتصال سامانه ورود برقرار نشد. صفحه را دوباره بارگذاری کنید.");return}
  authClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
  $("#authLoginTab").addEventListener("click",()=>authModeSet("login"));$("#authSignupTab").addEventListener("click",()=>authModeSet("signup"));
- $("#authBelt").addEventListener("change",()=>{const black=$("#authBelt").value==="black";$("#authDanWrap").classList.toggle("show",black);$("#authDan").required=black;if(!black)$("#authDan").value=""});
  $("#authForm").addEventListener("submit",submitAuth);authModeSet("login");showAuth();
  try{const {data,error}=await authClient.auth.getSession();if(error)throw error;if(data.session)await loadMember(data.session.user)}catch(e){showAuth("بازیابی حساب انجام نشد. اتصال اینترنت را بررسی کنید.")}
  authClient.auth.onAuthStateChange(event=>{if(event==="SIGNED_OUT"){PRIVATE_PROFILE=null;showAuth()}});
@@ -402,9 +399,8 @@ async function submitAuth(e){
  try{
   let user;
   if(authMode==="signup"){
-   const displayName=$("#authDisplay").value.trim(),clubName=$("#authClub").value.trim(),beltId=$("#authBelt").value,dan=beltId==="black"?Number($("#authDan").value):null;
+   const displayName=$("#authDisplay").value.trim(),clubName=$("#authClub").value.trim(),beltId="white",dan=null;
    if(displayName.length<2||clubName.length<2)throw new Error("نام نمایشی و نام باشگاه را کامل وارد کنید.");
-   if(beltId==="black"&&(!Number.isInteger(dan)||dan<1||dan>9))throw new Error("دان کمربند مشکی را از ۱ تا ۹ انتخاب کنید.");
    const {data,error}=await authClient.auth.signUp({email:authEmail(username),password,options:{data:{username}}});if(error)throw error;user=data.user;
    if(!data.session){const login=await authClient.auth.signInWithPassword({email:authEmail(username),password});if(login.error)throw new Error("حساب ساخته شد، اما ورود خودکار فعال نشد. تنظیم تأیید ایمیل Supabase باید بررسی شود.");user=login.data.user}
    const uid=user.id;const [pw,cw]=await Promise.all([authClient.from("member_profiles").upsert({user_id:uid,username,belt_id:beltId,dan},{onConflict:"user_id"}),authClient.from("member_cards").upsert({user_id:uid,display_name:displayName,club_name:clubName},{onConflict:"user_id"})]);
