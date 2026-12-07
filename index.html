@@ -479,10 +479,6 @@ const views={
       <div><span class="ch">کمربند ${belt(S.belt).n}</span><div style="font-size:13px;color:#b9c6f0;margin-top:8px">${fa(S.pts)} امتیاز · ${fa(S.g+S.s+S.b)} مدال</div><div class="bc"></div><div class="sn">TKD-${String(S.pts).padStart(4,"0")}-${(BELTS.findIndex(b=>b.id===S.belt)+1)}</div></div></div>
       <div class="r">${TAEGEUK}${beltSVG(S.belt,"bt")}</div></div>
 
-    <div class="card cn" style="margin-top:14px">
-      <label class="lbl" for="club" style="margin-top:0">نام باشگاه</label><input class="field" id="club" value="${S.club}">
-      <label class="lbl" for="nm">نام هنرجو</label><input class="field" id="nm" value="${S.name}">
-      <span class="lbl">رده کمربندی</span><div class="belts">${BELTS.map(b=>`<button class="belt" data-belt="${b.id}" aria-pressed="${S.belt===b.id}">${beltSVG(b.id)}${b.n}<small>از ${fa(b.min)} امتیاز</small></button>`).join("")}</div></div>
 
     <div class="head"><h2>امتیاز و مدال‌ها</h2></div>
     <div class="grid g2">
