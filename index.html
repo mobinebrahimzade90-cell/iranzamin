@@ -407,11 +407,12 @@ body.auth-processing .auth-progress{display:flex}
 <div class="auth-top"><div class="auth-emblem">🥋</div><div class="auth-kicker">IRAN ZAMIN · DOJANG ACCESS</div><h1>ورود به میدان</h1><p>پروفایل هنرجویی خودت را بساز و وارد باشگاه شو</p></div>
 <div class="auth-switch"><button type="button" id="authLoginTab" class="active">ورود</button><button type="button" id="authSignupTab">ساخت حساب</button></div>
 <form class="auth-form" id="authForm" autocomplete="on"><div class="auth-fields">
-<div class="auth-field full"><label for="authUsername">نام کاربری</label><input id="authUsername" name="username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="مثلاً mobin_90" required></div>
+<div class="auth-field full"><label for="authUsername">نام کاربری</label><input id="authUsername" name="username" autocomplete="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" placeholder="مثلاً poost_gerdoo" required></div>
 <div class="auth-field full auth-signup"><label for="authPassword">رمز عبور</label><input id="authPassword" name="password" type="password" autocomplete="new-password" minlength="8" placeholder="حداقل ۸ کاراکتر" required></div>
 <div class="auth-field full auth-login" hidden><label for="authLoginPassword">رمز عبور</label><input id="authLoginPassword" type="password" autocomplete="current-password" minlength="8" placeholder="رمز عبور حساب" required disabled></div>
-<div class="auth-field auth-signup"><label for="authDisplay">نام نمایشی</label><input id="authDisplay" maxlength="40" placeholder="نام روی کارت"></div>
-<div class="auth-field auth-signup"><label for="authClub">نام باشگاه</label><input id="authClub" maxlength="60" placeholder="نام باشگاه شما"></div>
+<div class="auth-field auth-signup"><label for="authDisplay">نام نمایشی</label><input id="authDisplay" maxlength="40" placeholder="مثلاً گردو" required></div>
+<div class="auth-field auth-signup"><label for="authFamilyName">نام خانوادگی</label><input id="authFamilyName" maxlength="60" autocomplete="family-name" placeholder="مثلاً پوست گردو" required></div>
+<div class="auth-field auth-signup"><label for="authClub">نام باشگاه</label><input id="authClub" maxlength="60" placeholder="مثلاً باشگاه گردو" required></div>
 </div><button class="auth-submit" id="authSubmit" type="submit">ورود به باشگاه</button><div class="auth-progress" role="status"><span>در حال ورود به میدان</span><i></i></div><div class="auth-error" id="authError" role="alert"></div></form>
 <div class="auth-bottom">اطلاعات حساب و رمز عبور در سامانه احراز هویت ذخیره می‌شود.</div>
 </section></div>
@@ -437,7 +438,7 @@ body.auth-processing .auth-progress{display:flex}
 const SUPABASE_URL="https://uycpkpmcvdqlpjyjzyvp.supabase.co";
 const SUPABASE_KEY="sb_publishable_Z5hSxbV3W8xQExhGHqaNSQ_HUTD_c1b";
 let authClient=null;
-let PRIVATE_PROFILE=null,authMode="login",authBusy=false,IS_ADMIN=false,ADMIN_MEMBERS=[],ADMIN_REQUESTS=[],adminPanelOpen=false,adminPanelSection="members",adminQuery="",adminClub="",realtimeContentChannel=null,adminMemberDraftFees=[];
+let PRIVATE_PROFILE=null,authMode="login",authBusy=false,IS_ADMIN=false,ADMIN_MEMBERS=[],ADMIN_REQUESTS=[],adminPanelOpen=false,adminPanelSection="members",adminQuery="",adminClub="",realtimeContentChannel=null,adminMemberDraftFees=[],adminMemberDraftMedals=[];
 const authEmail=username=>String(username||"").trim().toLowerCase()+"@members.iranzamin.com";
 function authModeSet(mode){
  authMode=mode;$("#authLoginTab").classList.toggle("active",mode==="login");$("#authSignupTab").classList.toggle("active",mode==="signup");
@@ -459,7 +460,7 @@ async function loadMember(user){
  }
  STATE_KEY="dojang_"+user.id;S=Object.assign({},DEFAULT_STATE,readSavedState());
  const [pr,card,members,role]=await Promise.all([
-  authClient.from("member_profiles").select("user_id,username,belt_id,dan,fees").eq("user_id",user.id).single(),
+  authClient.from("member_profiles").select("user_id,username,family_name,belt_id,dan,fees,medals").eq("user_id",user.id).single(),
   authClient.from("member_cards").select("display_name,club_name").eq("user_id",user.id).single(),
   authClient.from("member_cards").select("user_id,display_name,club_name").order("created_at",{ascending:true}),
   authClient.from("user_roles").select("role").eq("user_id",user.id).maybeSingle()
@@ -486,14 +487,14 @@ async function initAuth(){
 }
 async function submitAuth(e){
  e.preventDefault();if(authBusy)return;const username=$("#authUsername").value.trim().toLowerCase(),password=authMode==="signup"?$("#authPassword").value:$("#authLoginPassword").value;
- if(!/^[a-z0-9_]{3,24}$/.test(username)){showAuth("نام کاربری باید ۳ تا ۲۴ حرف انگلیسی، عدد یا زیرخط باشد.");return}if(password.length<8){showAuth("رمز عبور باید حداقل ۸ کاراکتر باشد.");return}
+ if(!/^[a-z0-9_]{3,24}$/.test(username)){showAuth("نام کاربری باید ۳ تا ۲۴ حرف انگلیسی، عدد یا زیرخط باشد؛ مثل poost_gerdoo.");return}if(password.length<8){showAuth("رمز عبور باید حداقل ۸ کاراکتر باشد.");return}
  authBusy=true;document.body.classList.add("auth-processing");$("#authSubmit").disabled=true;$("#authSubmit").textContent="در حال اتصال…";$("#authError").textContent="";
  try{
   let user;
   if(authMode==="signup"){
-   const displayName=$("#authDisplay").value.trim(),clubName=$("#authClub").value.trim();
-   if(displayName.length<2||clubName.length<2)throw new Error("نام نمایشی و نام باشگاه را کامل وارد کنید.");
-   const {data,error}=await authClient.auth.signUp({email:authEmail(username),password,options:{data:{username,display_name:displayName,club_name:clubName}}});if(error)throw error;
+   const displayName=$("#authDisplay").value.trim(),familyName=$("#authFamilyName").value.trim(),clubName=$("#authClub").value.trim();
+   if(displayName.length<2||familyName.length<2||clubName.length<2)throw new Error("نام نمایشی، نام خانوادگی و نام باشگاه را کامل وارد کنید.");
+   const {data,error}=await authClient.auth.signUp({email:authEmail(username),password,options:{data:{username,display_name:displayName,family_name:familyName,club_name:clubName}}});if(error)throw error;
    if(data.session)await authClient.auth.signOut();
    authModeSet("login");showAuth(data.session?"درخواست عضویت شما با موفقیت ثبت شد و اکنون در انتظار تأیید مربی است. پس از تأیید مربی می‌توانید وارد حساب شوید.":"درخواست عضویت شما ثبت شد. پس از تأیید ایمیل و تأیید مربی، امکان ورود به باشگاه فعال می‌شود.");return;
   }else{const {data,error}=await authClient.auth.signInWithPassword({email:authEmail(username),password});if(error)throw error;user=data.user}
@@ -639,15 +640,15 @@ const FORM_DETAILS=[
 let adminLoadBusy=false;
 function renderAdminMembers(){
  const q=adminQuery.trim().toLocaleLowerCase("fa");
- const list=ADMIN_MEMBERS.filter(x=>(!adminClub||x.club_name===adminClub)&&(!q||String(x.display_name||"").toLocaleLowerCase("fa").includes(q)||String(x.club_name||"").toLocaleLowerCase("fa").includes(q)));
+ const list=ADMIN_MEMBERS.filter(x=>(!adminClub||x.club_name===adminClub)&&(!q||[x.display_name,x.family_name,x.username,x.club_name].some(v=>String(v||"").toLocaleLowerCase("fa").includes(q))));
  const count=$("#adminMemberCount");if(count)count.textContent=fa(list.length)+" هنرجو";
  const target=$("#adminMembersList");if(!target)return;
- target.innerHTML=list.length?list.map(x=>`<div class="admin-person"><div class="person-info"><b>${esc(x.display_name)}</b><small>${esc(x.club_name||"باشگاه ثبت نشده")} · ${esc(belt(x.belt_id||"white").n)}</small></div><div class="admin-person-tools"><button type="button" class="admin-shortcut" title="ویرایش کمربند" aria-label="ویرایش کمربند ${esc(x.display_name)}" data-admin-edit-belt="${x.user_id}"><svg viewBox="0 0 24 24"><path d="M3 9h18v6H3zM8 9v6m8-6v6"/></svg></button><button type="button" class="admin-shortcut money" title="مدیریت شهریه" aria-label="مدیریت شهریه ${esc(x.display_name)}" data-admin-edit-fees="${x.user_id}">$</button></div></div>`).join(""):emptyBox("هنرجویی پیدا نشد","فیلتر یا عبارت جستجو را تغییر دهید.");
+ target.innerHTML=list.length?list.map(x=>`<div class="admin-person"><div class="person-info"><b>${esc(x.display_name)}</b><small>${esc(x.family_name||"نام خانوادگی ثبت نشده")} · ${esc(x.club_name||"باشگاه ثبت نشده")} · ${esc(belt(x.belt_id||"white").n)}</small></div><div class="admin-person-tools"><button type="button" class="admin-shortcut" title="ویرایش کمربند" aria-label="ویرایش کمربند ${esc(x.display_name)}" data-admin-edit-belt="${x.user_id}"><svg viewBox="0 0 24 24"><path d="M3 9h18v6H3zM8 9v6m8-6v6"/></svg></button><button type="button" class="admin-shortcut money" title="مدیریت شهریه" aria-label="مدیریت شهریه ${esc(x.display_name)}" data-admin-edit-fees="${x.user_id}">$</button><button type="button" class="admin-shortcut" title="ثبت مدال" aria-label="ثبت مدال ${esc(x.display_name)}" data-admin-edit-medals="${x.user_id}">🏅</button></div></div>`).join(""):emptyBox("هنرجویی پیدا نشد","فیلتر یا عبارت جستجو را تغییر دهید.");
 }
 function adminPanelHTML(){
  const clubs=[...new Set(ADMIN_MEMBERS.map(x=>x.club_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fa"));
- const membersView=`<div class="admin-section-title"><span>همه هنرجویان</span><small id="adminMemberCount">${fa(ADMIN_MEMBERS.length)} هنرجو</small></div><div class="admin-panel-tools"><input id="adminSearch" type="search" placeholder="جستجوی نام هنرجو…" aria-label="جستجوی هنرجو" value="${esc(adminQuery)}"><select id="adminClubFilter" aria-label="فیلتر باشگاه"><option value="">همه باشگاه‌ها</option>${clubs.map(x=>`<option value="${esc(x)}" ${adminClub===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div><div id="adminMembersList"></div>`;
- const requestsView=`<div class="admin-section-title"><span>درخواست‌های عضویت</span><small>${fa(ADMIN_REQUESTS.length)} درخواست</small></div>${ADMIN_REQUESTS.length?ADMIN_REQUESTS.map(x=>`<div class="admin-person"><div class="person-info"><b>${esc(x.display_name)}</b><small>@${esc(x.username)} · ${esc(x.club_name)}</small></div><div class="admin-actions"><button class="approve" type="button" data-admin-review-user="${x.user_id}" data-admin-approved="true">تأیید</button><button class="reject" type="button" data-admin-review-user="${x.user_id}" data-admin-approved="false">رد</button></div></div>`).join(""):'<div class="admin-empty">درخواست عضویت در انتظار بررسی وجود ندارد.</div>'}`;
+ const membersView=`<div class="admin-section-title"><span>همه هنرجویان</span><small id="adminMemberCount">${fa(ADMIN_MEMBERS.length)} هنرجو</small></div><div class="admin-panel-tools"><input id="adminSearch" type="search" placeholder="جستجوی نام، نام خانوادگی یا نام کاربری…" aria-label="جستجوی نام، نام خانوادگی یا نام کاربری هنرجو" value="${esc(adminQuery)}"><select id="adminClubFilter" aria-label="فیلتر باشگاه"><option value="">همه باشگاه‌ها</option>${clubs.map(x=>`<option value="${esc(x)}" ${adminClub===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div><div id="adminMembersList"></div>`;
+ const requestsView=`<div class="admin-section-title"><span>درخواست‌های عضویت</span><small>${fa(ADMIN_REQUESTS.length)} درخواست</small></div>${ADMIN_REQUESTS.length?ADMIN_REQUESTS.map(x=>`<div class="admin-person"><div class="person-info"><b>${esc(x.display_name)}</b><small>${esc(x.family_name||"")} · @${esc(x.username)} · ${esc(x.club_name)}</small></div><div class="admin-actions"><button class="approve" type="button" data-admin-review-user="${x.user_id}" data-admin-approved="true">تأیید</button><button class="reject" type="button" data-admin-review-user="${x.user_id}" data-admin-approved="false">رد</button></div></div>`).join(""):'<div class="admin-empty">درخواست عضویت در انتظار بررسی وجود ندارد.</div>'}`;
  return `<section class="admin-panel"><button type="button" class="admin-back" data-admin-back>← بازگشت به انتخاب پروفایل</button><div class="admin-panel-head"><div><h1>پنل ادمین</h1><p class="lead">مدیریت هنرجویان و درخواست‌های عضویت</p></div></div><div class="admin-switch"><button type="button" data-admin-section="members" aria-pressed="${adminPanelSection==="members"}">هنرجوها</button><button type="button" data-admin-section="requests" aria-pressed="${adminPanelSection==="requests"}">درخواست عضویت <span>(${fa(ADMIN_REQUESTS.length)})</span></button></div>${adminPanelSection==="members"?membersView:requestsView}</section>`;
 }
 
@@ -735,12 +736,12 @@ async function loadAdminData(){
  if(!IS_ADMIN)throw new Error("دسترسی ادمین ندارید.");
  const [members,requests,profiles]=await Promise.all([
   authClient.from("member_cards").select("user_id,display_name,club_name").order("display_name",{ascending:true}),
-  authClient.from("membership_requests").select("user_id,username,display_name,club_name,created_at").eq("status","pending").order("created_at",{ascending:true}),
-  authClient.from("member_profiles").select("user_id,belt_id,dan,fees")
+  authClient.from("membership_requests").select("user_id,username,display_name,family_name,club_name,created_at").eq("status","pending").order("created_at",{ascending:true}),
+  authClient.from("member_profiles").select("user_id,username,family_name,belt_id,dan,fees,medals")
  ]);
  if(members.error||requests.error||profiles.error)throw new Error("دریافت اطلاعات پنل مدیریت انجام نشد.");
  const profileMap=new Map((profiles.data||[]).map(p=>[p.user_id,p]));
- ADMIN_MEMBERS=(members.data||[]).map(m=>({...m,...(profileMap.get(m.user_id)||{}),fees:Array.isArray(profileMap.get(m.user_id)?.fees)?profileMap.get(m.user_id).fees:[]}));ADMIN_REQUESTS=requests.data||[];
+ ADMIN_MEMBERS=(members.data||[]).map(m=>({...m,...(profileMap.get(m.user_id)||{}),fees:Array.isArray(profileMap.get(m.user_id)?.fees)?profileMap.get(m.user_id).fees:[],medals:Array.isArray(profileMap.get(m.user_id)?.medals)?profileMap.get(m.user_id).medals:[]}));ADMIN_REQUESTS=requests.data||[];
 }
 function renderAdminMemberEditor(userId,kind){
  const member=ADMIN_MEMBERS.find(x=>x.user_id===userId);if(!member)return toast("هنرجو پیدا نشد");
@@ -797,17 +798,18 @@ const views={
     </div>`;
   },
   profile(){
-    const md=(k,n,c)=>`<div class="card tilt medal">${medalSVG(c)}<b>${fa(S[k])}</b><span>${n}</span></div>`;
+    const savedMedals=Array.isArray(PRIVATE_PROFILE?.medals)?PRIVATE_PROFILE.medals:[];const medalCounts={g:savedMedals.length?savedMedals.filter(x=>x.type==="gold").length:S.g,s:savedMedals.length?savedMedals.filter(x=>x.type==="silver").length:S.s,b:savedMedals.length?savedMedals.filter(x=>x.type==="bronze").length:S.b};const md=(k,n,c)=>`<div class="card tilt medal">${medalSVG(c)}<b>${fa(medalCounts[k])}</b><span>${n}</span></div>`;
     return`<h1>کارنامه من</h1><p class="lead">کارت ورزشکار شما</p>
     <div class="card tilt ath"><div class="holo"></div><div class="l"><div><div class="cl">${esc(S.club)}</div><div class="nm">${esc(S.name)}</div></div>
-      <div><span class="ch">کارت رسمی هنرجو</span><div style="font-size:13px;color:#b9c6f0;margin-top:8px">${fa(S.pts)} امتیاز · ${fa(S.g+S.s+S.b)} مدال</div><div class="bc"></div><div class="sn">TKD-${String(S.pts).padStart(4,"0")}</div></div></div>
+      <div><span class="ch">کارت رسمی هنرجو</span><div style="font-size:13px;color:#b9c6f0;margin-top:8px">${fa(S.pts)} امتیاز · ${fa(savedMedals.length?savedMedals.length:S.g+S.s+S.b)} مدال</div><div class="bc"></div><div class="sn">TKD-${String(S.pts).padStart(4,"0")}</div></div></div>
       <div class="r">${TAEGEUK}</div></div>
 
 
     <div class="card private-profile"><div class="private-title">اطلاعات خصوصی پروفایل</div><div class="private-grid"><div><small>نام کاربری</small><b>${esc(PRIVATE_PROFILE?.username||"—")}</b></div><div><small>رده کمربندی</small><b>${belt(S.belt).n}${S.belt==="black"&&PRIVATE_PROFILE?.dan?" · دان "+PRIVATE_PROFILE.dan:""}</b></div></div><button class="auth-logout" type="button" data-auth-logout>خروج از حساب</button></div><div class="head"><h2>امتیاز و مدال‌ها</h2></div>
     <div class="grid g2">
       <div class="card tilt cn"><div class="lbl" style="margin:0">مجموع امتیاز</div><div class="score">${fa(S.pts)}</div></div>
-      <div class="grid g3">${md("g","طلا","#f5b400")}${md("s","نقره","#aab4c6")}${md("b","برنز","#c47a3c")}</div>
+      <div class="grid g3">${md("g","طلا","#f5b400")}${md("s","نقره","#aab4c6")}${md("b","برنز","#c47a3c")}
+    </div>${savedMedals.length?`<div class="head"><h2>سوابق مدال‌ها</h2></div><div class="admin-fee-list">${savedMedals.slice().sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(m=>`<div class="admin-fee-row"><span><b>${m.type==="gold"?"🥇 طلا":m.type==="silver"?"🥈 نقره":"🥉 برنز"}</b> · ${esc(m.date||"")}<br><small>${esc(m.reason||"")}</small></span></div>`).join("")}</div>`:""}<div class="grid g2"></div>
     </div>`;
   },
   learn(){
@@ -885,6 +887,8 @@ document.addEventListener("click",e=>{
    if(d.adminReviewUser){reviewMembership(d.adminReviewUser,d.adminApproved==="true");return}
    if(d.adminEditBelt){openAdminMemberEditor(d.adminEditBelt,"belt");return}
    if(d.adminEditFees){openAdminMemberEditor(d.adminEditFees,"fees");return}
+   if(d.adminEditMedals){openAdminMemberEditor(d.adminEditMedals,"medals");return}
+   if(d.adminMedalRemove!==undefined){const i=+d.adminMedalRemove;adminMemberDraftMedals.splice(i,1);renderAdminMemberEditor(d.adminUser,"medals");return}
    if(d.adminFeeRemove!==undefined){const i=+d.adminFeeRemove;adminMemberDraftFees.splice(i,1);renderAdminMemberEditor(d.adminUser,"fees");return}
 
   if(d.contentManage){renderContentManager(d.contentManage,d.contentBelt||"white");return}
@@ -926,6 +930,7 @@ document.addEventListener("pointerup",()=>$("#noticeTicker")?.classList.remove("
 document.addEventListener("pointercancel",()=>$("#noticeTicker")?.classList.remove("is-paused"));
 document.addEventListener("keydown",e=>{if($("#veil").classList.contains("on")&&e.key==="Escape"){e.preventDefault();closeSheet();return;}if($("#veil").classList.contains("on")&&e.key==="Tab"){const f=[...$("#sheet").querySelectorAll("button:not([disabled]),input:not([disabled]),a[href]")];if(!f.length){e.preventDefault();$("#sheet").focus();return;}const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}const tab=e.target.closest("#tabs [role=tab]");if(tab&&["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();const all=[...$("#tabs").querySelectorAll("[role=tab]")],i=all.indexOf(tab);const next=e.key==="Home"?0:e.key==="End"?all.length-1:e.key==="ArrowLeft"?(i+1)%all.length:(i-1+all.length)%all.length;all[next].click();$("#tab-"+TABS[next][0]).focus()}});
 document.addEventListener("submit",e=>{const adminForm=e.target.closest("#adminMemberEditForm");if(adminForm){e.preventDefault();saveAdminMemberEdit(adminForm);return}const form=e.target.closest("#contentEditForm");if(!form)return;e.preventDefault();saveContentItem(form.dataset.contentKey,form.dataset.contentBelt||"white",form.dataset.contentIndex===""||+form.dataset.contentIndex<0?null:+form.dataset.contentIndex)});
+document.addEventListener("input",e=>{if(e.target.id==="adminSearch"){adminQuery=e.target.value;renderAdminMembers()}});
 document.addEventListener("change",e=>{const i=e.target.dataset.moveDone;if(i===undefined)return;const n=+i;S.completedMoves=S.completedMoves||[];if(e.target.checked){if(!S.completedMoves.includes(n))S.completedMoves.push(n)}else S.completedMoves=S.completedMoves.filter(x=>x!==n);save();toast(e.target.checked?"انجام حرکت ثبت شد":"ثبت انجام حرکت برداشته شد")});
 
 /* اثر سه‌بعدی و درخشش هولوگرافیک هنگام هاور */
