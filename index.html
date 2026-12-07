@@ -360,6 +360,8 @@ body.auth-processing .auth-progress{display:flex}
 .admin-menu{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
 .admin-menu button,.admin-back{padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--ink);font-weight:900}
 .admin-menu button[data-admin-panel]{background:linear-gradient(120deg,#172e62,#244fc8);color:#fff;border:0}
+.profile-choice{display:grid;gap:12px;padding:8px 0}.profile-choice button{padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--surface);font-weight:950;text-align:right}.profile-choice button[data-profile-choice="admin"]{background:linear-gradient(120deg,#172e62,#244fc8);color:#fff;border:0}.profile-choice small{display:block;font-size:12px;font-weight:600;opacity:.75;margin-top:3px}
+.admin-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.admin-switch button{padding:12px 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-weight:900;color:var(--mute)}.admin-switch button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
 .admin-panel{margin:14px 0}.admin-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
 .admin-panel-tools{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0}
 .admin-panel-tools input,.admin-panel-tools select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit}
@@ -411,7 +413,7 @@ body.auth-processing .auth-progress{display:flex}
 const SUPABASE_URL="https://uycpkpmcvdqlpjyjzyvp.supabase.co";
 const SUPABASE_KEY="sb_publishable_Z5hSxbV3W8xQExhGHqaNSQ_HUTD_c1b";
 let authClient=null;
-let PRIVATE_PROFILE=null,authMode="login",authBusy=false,IS_ADMIN=false,ADMIN_MEMBERS=[],ADMIN_REQUESTS=[],adminPanelOpen=false,adminQuery="",adminClub="";
+let PRIVATE_PROFILE=null,authMode="login",authBusy=false,IS_ADMIN=false,ADMIN_MEMBERS=[],ADMIN_REQUESTS=[],adminPanelOpen=false,adminPanelSection="members",adminQuery="",adminClub="";
 const authEmail=username=>String(username||"").trim().toLowerCase()+"@members.iranzamin.com";
 function authModeSet(mode){
  authMode=mode;$("#authLoginTab").classList.toggle("active",mode==="login");$("#authSignupTab").classList.toggle("active",mode==="signup");
@@ -625,12 +627,9 @@ function renderAdminMembers(){
 }
 function adminPanelHTML(){
  const clubs=[...new Set(ADMIN_MEMBERS.map(x=>x.club_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fa"));
- return `<section class="admin-panel"><button type="button" class="admin-back" data-admin-back>← بازگشت به مدیریت حساب</button><div class="admin-panel-head"><div><h1>پنل ادمین</h1><p class="lead">مدیریت درخواست‌ها و هنرجویان باشگاه</p></div></div>
- <div class="admin-section-title"><span>درخواست‌های عضویت</span><small>${fa(ADMIN_REQUESTS.length)} درخواست</small></div>
- ${ADMIN_REQUESTS.length?ADMIN_REQUESTS.map(x=>`<div class="admin-person"><div class="person-info"><b>${esc(x.display_name)}</b><small>@${esc(x.username)} · ${esc(x.club_name)}</small></div><div class="admin-actions"><button class="approve" type="button" data-admin-review-user="${x.user_id}" data-admin-approved="true">تأیید</button><button class="reject" type="button" data-admin-review-user="${x.user_id}" data-admin-approved="false">رد</button></div></div>`).join(""):'<div class="admin-empty">درخواست عضویت در انتظار بررسی وجود ندارد.</div>'}
- <div class="admin-section-title"><span>همه هنرجویان</span><small id="adminMemberCount">${fa(ADMIN_MEMBERS.length)} هنرجو</small></div>
- <div class="admin-panel-tools"><input id="adminSearch" type="search" placeholder="جستجوی نام هنرجو…" aria-label="جستجوی هنرجو" value="${esc(adminQuery)}"><select id="adminClubFilter" aria-label="فیلتر باشگاه"><option value="">همه باشگاه‌ها</option>${clubs.map(x=>`<option value="${esc(x)}" ${adminClub===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div>
- <div id="adminMembersList"></div></section>`;
+ const membersView=`<div class="admin-section-title"><span>همه هنرجویان</span><small id="adminMemberCount">${fa(ADMIN_MEMBERS.length)} هنرجو</small></div><div class="admin-panel-tools"><input id="adminSearch" type="search" placeholder="جستجوی نام هنرجو…" aria-label="جستجوی هنرجو" value="${esc(adminQuery)}"><select id="adminClubFilter" aria-label="فیلتر باشگاه"><option value="">همه باشگاه‌ها</option>${clubs.map(x=>`<option value="${esc(x)}" ${adminClub===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div><div id="adminMembersList"></div>`;
+ const requestsView=`<div class="admin-section-title"><span>درخواست‌های عضویت</span><small>${fa(ADMIN_REQUESTS.length)} درخواست</small></div>${ADMIN_REQUESTS.length?ADMIN_REQUESTS.map(x=>`<div class="admin-person"><div class="person-info"><b>${esc(x.display_name)}</b><small>@${esc(x.username)} · ${esc(x.club_name)}</small></div><div class="admin-actions"><button class="approve" type="button" data-admin-review-user="${x.user_id}" data-admin-approved="true">تأیید</button><button class="reject" type="button" data-admin-review-user="${x.user_id}" data-admin-approved="false">رد</button></div></div>`).join(""):'<div class="admin-empty">درخواست عضویت در انتظار بررسی وجود ندارد.</div>'}`;
+ return `<section class="admin-panel"><button type="button" class="admin-back" data-admin-back>← بازگشت به انتخاب پروفایل</button><div class="admin-panel-head"><div><h1>پنل ادمین</h1><p class="lead">مدیریت هنرجویان و درخواست‌های عضویت</p></div></div><div class="admin-switch"><button type="button" data-admin-section="members" aria-pressed="${adminPanelSection==="members"}">هنرجوها</button><button type="button" data-admin-section="requests" aria-pressed="${adminPanelSection==="requests"}">درخواست عضویت <span>(${fa(ADMIN_REQUESTS.length)})</span></button></div>${adminPanelSection==="members"?membersView:requestsView}</section>`;
 }
 async function loadAdminData(){
  if(!IS_ADMIN)throw new Error("دسترسی ادمین ندارید.");
@@ -641,10 +640,15 @@ async function loadAdminData(){
  if(members.error||requests.error)throw new Error("دریافت اطلاعات پنل مدیریت انجام نشد.");
  ADMIN_MEMBERS=members.data||[];ADMIN_REQUESTS=requests.data||[];
 }
+function openProfileChooser(){
+ activeSheet={type:"profileChooser"};
+ $("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">ورود به پروفایل</h2><button class="x" id="close" aria-label="بستن">${I("x")}</button></div><div class="profile-choice"><button type="button" data-profile-choice="account">مدیریت حساب<small>مشاهده کارنامه و اطلاعات حساب کاربری</small></button>${IS_ADMIN?'<button type="button" data-profile-choice="admin">پنل ادمین<small>مدیریت هنرجوها و درخواست‌های عضویت</small></button>':""}</div>`;
+ showVeil();recordAppStep();
+}
 async function openAdminPanel(){
  if(!IS_ADMIN)return toast("دسترسی ندارید");
  if(adminLoadBusy)return;adminLoadBusy=true;toast("در حال دریافت اطلاعات…");
- try{await loadAdminData();adminPanelOpen=true;adminQuery="";adminClub="";render();recordAppStep();renderAdminMembers();
+ try{await loadAdminData();adminPanelOpen=true;adminPanelSection="members";adminQuery="";adminClub="";S.tab="profile";render();recordAppStep();renderAdminMembers();
   const search=$("#adminSearch");if(search)search.oninput=()=>{adminQuery=search.value;renderAdminMembers()};
   const filter=$("#adminClubFilter");if(filter)filter.onchange=()=>{adminClub=filter.value;renderAdminMembers()};
  }catch(e){toast(e.message||"خطا در دریافت اطلاعات")}finally{adminLoadBusy=false}
@@ -673,7 +677,7 @@ const views={
   },
   profile(){
     const md=(k,n,c)=>`<div class="card tilt medal">${medalSVG(c)}<b>${fa(S[k])}</b><span>${n}</span></div>`;
-    return`${IS_ADMIN?`<div class="admin-menu"><button type="button" data-admin-account>مدیریت حساب</button><button type="button" data-admin-panel>پنل ادمین</button></div>`:""}<h1>کارنامه من</h1><p class="lead">کارت ورزشکار شما</p>
+    return`<h1>کارنامه من</h1><p class="lead">کارت ورزشکار شما</p>
     <div class="card tilt ath"><div class="holo"></div><div class="l"><div><div class="cl">${esc(S.club)}</div><div class="nm">${esc(S.name)}</div></div>
       <div><span class="ch">کارت رسمی هنرجو</span><div style="font-size:13px;color:#b9c6f0;margin-top:8px">${fa(S.pts)} امتیاز · ${fa(S.g+S.s+S.b)} مدال</div><div class="bc"></div><div class="sn">TKD-${String(S.pts).padStart(4,"0")}</div></div></div>
       <div class="r">${TAEGEUK}</div></div>
@@ -752,10 +756,11 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("button");if(!t)return;
   const d=t.dataset;
   if(t.id==="close")return closeSheet();
-  if(t.id==="meBtn"){S.tab="profile";adminPanelOpen=false;save();render();recordAppStep();return}
-   if(d.adminAccount){adminPanelOpen=false;render();recordAppStep();return}
-   if(d.adminPanel){openAdminPanel();return}
-   if(d.adminBack){adminPanelOpen=false;render();recordAppStep();return}
+  if(t.id==="meBtn"){openProfileChooser();return}
+   if(d.profileChoice==="account"){closeSheet();S.tab="profile";adminPanelOpen=false;save();render();recordAppStep();return}
+   if(d.profileChoice==="admin"){closeSheet();openAdminPanel();return}
+   if(d.adminSection){adminPanelSection=d.adminSection;render(1);recordAppStep();if(adminPanelSection==="members")renderAdminMembers();return}
+   if(d.adminBack){adminPanelOpen=false;S.tab="profile";render();recordAppStep();return}
    if(d.adminReviewUser){reviewMembership(d.adminReviewUser,d.adminApproved==="true");return}
   if(d.authLogout){logoutUser();return}
   if(d.subGo){S.tab="learn";S.sub=d.subGo;save();render();recordAppStep();return}
@@ -806,7 +811,7 @@ addEventListener("popstate",e=>{
   if(bodyScrollStyles){Object.assign(document.body.style,bodyScrollStyles);bodyScrollStyles=null;window.scrollTo(0,lockedScrollY);}
   S=e.state.data||S;save();activeSheet=null;cur=null;render();
   const sh=e.state.sheet;
-  if(sh){if(sh.type==="sheet")openSheet(sh.key);else if(sh.type==="notices")openNotices();else if(sh.type==="moves")openMoveList(sh.id,sh.dan);else if(sh.type==="moveDetail")openMoveDetail(sh.i);else if(sh.type==="formDetail")openFormDetail(sh.i);}else{if(lastFocusedElement&&lastFocusedElement.isConnected)lastFocusedElement.focus();lastFocusedElement=null;}
+  if(sh){if(sh.type==="sheet")openSheet(sh.key);else if(sh.type==="profileChooser")openProfileChooser();else if(sh.type==="notices")openNotices();else if(sh.type==="moves")openMoveList(sh.id,sh.dan);else if(sh.type==="moveDetail")openMoveDetail(sh.i);else if(sh.type==="formDetail")openFormDetail(sh.i);}else{if(lastFocusedElement&&lastFocusedElement.isConnected)lastFocusedElement.focus();lastFocusedElement=null;}
   restoringHistory=false;
 },{passive:true});
 </script>
