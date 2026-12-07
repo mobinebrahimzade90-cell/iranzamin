@@ -293,6 +293,13 @@ h2{font-size:18px;font-weight:900}
 .sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
 .x{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;background:var(--bg);transition:.25s}
 .x:hover{background:var(--red);color:#fff;rotate:90deg}
+.fee-table{display:grid;gap:8px}
+.fee-line{display:grid;grid-template-columns:minmax(58px,.8fr) minmax(110px,1.2fr) minmax(110px,1.2fr);align-items:center;gap:8px;padding:13px 10px;border:1px solid var(--line);border-radius:13px;background:var(--card);font-size:13px;text-align:center}
+.fee-line>span:first-child,.fee-line>b{font-weight:900}
+.fee-head{background:var(--navy);color:#fff;border-color:var(--navy);font-weight:900}
+.fee-line strong{color:var(--green);font-weight:900}
+.rank-pending{color:var(--mute);font-size:10px;font-weight:700;white-space:nowrap}
+@media(max-width:420px){.fee-line{grid-template-columns:minmax(48px,.7fr) minmax(95px,1.2fr) minmax(95px,1.2fr);gap:4px;padding:11px 5px;font-size:11.5px}}
 .pay{position:relative;overflow:hidden;border-radius:24px;padding:22px;color:#fff;min-height:200px;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 50%,#000));box-shadow:0 26px 36px -18px var(--c),inset 0 1px 0 rgba(255,255,255,.35);margin-bottom:6px;display:flex;flex-direction:column;justify-content:space-between}
 .pay::before{content:"";position:absolute;inset-inline-end:-40px;top:-40px;width:200px;height:200px;border-radius:50%;box-shadow:0 0 0 24px rgba(255,255,255,.07),0 0 0 54px rgba(255,255,255,.05)}
 .pay::after{content:"";position:absolute;inset:0;background:var(--noise);opacity:.1;mix-blend-mode:overlay}
@@ -380,9 +387,15 @@ function hideAuth(){document.body.classList.remove("auth-locked");$("#authError"
 function authErrorText(error){const m=String(error?.message||"");if(/already registered|already exists|duplicate/i.test(m))return "این نام کاربری قبلاً ثبت شده است.";if(/Invalid login credentials/i.test(m))return "نام کاربری یا رمز عبور اشتباه است.";return "ورود انجام نشد. اطلاعات را بررسی کنید و دوباره تلاش کنید."}
 async function loadMember(user){
  STATE_KEY="dojang_"+user.id;S=Object.assign({},DEFAULT_STATE,readSavedState());
- const [pr,card]=await Promise.all([authClient.from("member_profiles").select("username,belt_id,dan").eq("user_id",user.id).single(),authClient.from("member_cards").select("display_name,club_name").eq("user_id",user.id).single()]);
- if(pr.error||card.error)throw new Error("اطلاعات حساب کامل نیست. با مربی باشگاه تماس بگیرید.");
- PRIVATE_PROFILE=pr.data;S.name=card.data.display_name;S.club=card.data.club_name;S.belt=pr.data.belt_id;S.dan=pr.data.dan;save();hideAuth();render();history.replaceState(appSnapshot(),"","#app");
+ const [pr,card,members]=await Promise.all([
+  authClient.from("member_profiles").select("username,belt_id,dan").eq("user_id",user.id).single(),
+  authClient.from("member_cards").select("display_name,club_name").eq("user_id",user.id).single(),
+  authClient.from("member_cards").select("user_id,display_name,club_name").order("created_at",{ascending:true})
+ ]);
+ if(pr.error||card.error||members.error)throw new Error("اطلاعات حساب یا فهرست هنرجویان دریافت نشد. اتصال و دسترسی‌ها را بررسی کنید.");
+ PRIVATE_PROFILE=pr.data;S.name=card.data.display_name;S.club=card.data.club_name;S.belt=pr.data.belt_id;S.dan=pr.data.dan;
+ RANKING=(members.data||[]).map(m=>({n:m.display_name,club:m.club_name,b:m.user_id===user.id?pr.data.belt_id:"white",p:m.user_id===user.id?S.pts:0,me:m.user_id===user.id}));
+ save();hideAuth();render();history.replaceState(appSnapshot(),"","#app");
 }
 async function initAuth(){
  if(!window.supabase?.createClient){showAuth("اتصال سامانه ورود برقرار نشد. صفحه را دوباره بارگذاری کنید.");return}
@@ -433,10 +446,7 @@ const FORMS=[
   {n:"چئون‌کوان",p:90,b:"black"},{n:"هان‌سو",p:95,b:"black"},
   {n:"ایلیو",p:100,b:"black"}
 ];
-const RANKING=[
-  {n:"هنرجوی نمونه ۱",b:"red",p:480},{n:"هنرجوی نمونه ۲",b:"blue",p:455},
-  {n:"هنرجوی نمونه ۳",b:"green",p:390},{n:"هنرجوی نمونه ۴",b:"yellow",p:310}
-];
+let RANKING=[];
 /* محصولات: {n:"نام",p:قیمت,img:"آدرس عکس",d:"توضیح",c:"دسته"} — اگر c بدهید فیلتر دسته‌ها ساخته می‌شود */
 const SHOP=[];
 const TERMS={
@@ -509,7 +519,7 @@ function chrome(){
   if(S.tab==="profile"){$("#view").removeAttribute("aria-labelledby");$("#view").setAttribute("aria-label","کارنامه من")}else{$("#view").setAttribute("aria-labelledby","tab-"+S.tab);$("#view").removeAttribute("aria-label")}
   document.documentElement.style.setProperty("--belt",belt(S.belt).c);
   $("#subWrap").innerHTML=S.tab==="learn"?`<div class="learn-tabs"><button data-sub="moves" aria-pressed="${S.sub==="moves"}">حرکات</button><button data-sub="forms" aria-pressed="${S.sub==="forms"}">فرم‌ها</button><button data-sub="terms" aria-pressed="${S.sub==="terms"}">اصطلاحات</button></div>`:"";
-  $("#feeBtn").classList.toggle("hot",S.debt>0);
+  $("#feeBtn").classList.remove("hot");
 }
 
 const emptyBox=(t,d)=>`<div class="empty"><svg viewBox="0 0 64 64"><path d="M10 20h44l-4 36H14z" fill="var(--line)"/><path d="M22 20v-4a10 10 0 0 1 20 0v4" fill="none" stroke="var(--mute)" stroke-width="4" stroke-linecap="round"/><circle cx="25" cy="34" r="3" fill="var(--mute)"/><circle cx="39" cy="34" r="3" fill="var(--mute)"/><path d="M26 44q6-5 12 0" stroke="var(--mute)" stroke-width="3" fill="none" stroke-linecap="round"/></svg><b>${t}</b>${d}</div>`;
@@ -531,7 +541,7 @@ function podium(list){
   const top=list.slice(0,3),cs=["var(--gold)","var(--silver)","var(--bronze)"],hs=[124,88,64];
   return`<div class="podium">${[1,0,2].filter(i=>top[i]).map(k=>{const x=top[k];return`<div class="pod p${k+1}" style="--c:${cs[k]}">${k===0?crown:""}<div class="av" style="--bc:var(--line);color:var(--ink)">${esc(String(x.n).trim().slice(0,1))}</div><span>${esc(x.n)}</span><small>${fa(x.p)} امتیاز</small><div class="blk" style="height:${hs[k]}px">${fa(k+1)}</div></div>`}).join("")}</div>`;
 }
-const allRank=()=>[...RANKING,{n:S.name,b:S.belt,p:S.pts,me:1}].sort((a,b)=>b.p-a.p);
+const allRank=()=>[...RANKING].sort((a,b)=>b.p-a.p);
 function formCards(arr,q=""){const term=q.trim().toLocaleLowerCase("fa");const numberTerm=term.replace(/[۰-۹]/g,d=>String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)));const list=arr.map((x,i)=>({x,i})).filter(({x,i})=>!term||String(i+1).includes(numberTerm)||x.n.toLocaleLowerCase("fa").includes(term));const count=$("#formCount");if(count)count.textContent=fa(list.length)+" فرم";return list.length?list.map(({x,i})=>`<button class="form-tile" data-form-detail="${i}"><span class="num">${fa(i+1)}</span><b>${x.n}</b></button>`).join(""):emptyBox("فرمی پیدا نشد","شماره یا نام دیگری را جستجو کنید.");}
 const MOVE_DETAILS=[{how:"این تکنیک از خانواده ضربه‌های مستقیم است. جزئیات وضعیت بدن، مسیر حرکت و هدف‌گیری را فقط در کلاس و زیر نظر مربی آموزش ببینید."},{how:"این تکنیک شامل چرخش بدن و اجرای ضربه است. برای یادگیری فرم صحیح و ایمن، جزئیات را با مربی و در فضای تمرینی استاندارد مرور کنید."},{how:"این تکنیک از ضربات جانبی است. تنظیم وضعیت بدن و اجرای صحیح آن باید مرحله‌به‌مرحله زیر نظر مربی انجام شود."},{how:"این تکنیک از خانواده ضربات رو به پایین است. دامنه حرکت باید متناسب با توانایی فرد و با نظارت مربی تعیین شود."},{how:"این تکنیک شامل چرخش و حرکت پا به سمت عقب است. پیش از تمرین، مربی باید فضای اطراف و آمادگی هنرجو را بررسی کند."},{how:"این تکنیک چرخشی پیشرفته است و فقط پس از کسب مهارت‌های پایه، در محیط ایمن و با نظارت مستقیم مربی آموزش داده شود."}];
 const FORM_DETAILS=[
@@ -589,11 +599,10 @@ const views={
     return `<h1>اصطلاحات تکواندو</h1><p class="lead">واژه‌های رایج را بر اساس کمربند مرور کنید.</p><div class="chips">${BELTS.map(b=>`<button data-term-belt="${b.id}" aria-pressed="${(S.tb||S.belt)===b.id}" style="--c:${b.c};--tc:${dark(b.id)?"#fff":"#111"}">${b.n}</button>`).join("")}</div><div class="term-grid">${(TERMS[S.tb||S.belt]||[]).map((t,i)=>`<div class="term-card"><div class="term-word">${t[0]}</div><p>${t[1]}</p><small>${fa(i+1)} · کمربند ${belt(S.tb||S.belt).n}</small></div>`).join("")}</div>`;
   },
   rank(){
-    const r=[...RANKING].sort((a,b)=>b.p-a.p),mx=r[0]?r[0].p:1,cs=["var(--gold)","var(--silver)","var(--bronze)"];
-    return`<h1>رده‌بندی</h1><p class="lead">بهترین‌های باشگاه بر اساس امتیاز</p>
-    
-    <div class="head"><h2>جدول کامل</h2><small>${fa(r.length)} نفر</small></div>
-    ${r.map((x,i)=>`<div class="row" style="--c:${i<3?cs[i]:belt(x.b).c}"><div class="rank ${i<3?"m":""}" style="--c:${cs[i]||""}">${fa(i+1)}</div><div class="n">${esc(x.n)}<small>هنرجوی باشگاه</small><div class="mini"><b style="width:${x.p/mx*100}%"></b></div></div>${beltSVG(x.b,"bm")}<div class="pts">${STAR}${fa(x.p)}</div></div>`).join("")||emptyBox("هنوز رتبه‌ای ثبت نشده","")}`;
+    const r=[...RANKING].sort((a,b)=>b.p-a.p),mx=Math.max(1,...r.map(x=>x.p)),cs=["var(--gold)","var(--silver)","var(--bronze)"];
+    return`<h1>رده‌بندی</h1><p class="lead">فهرست هنرجویان واقعی ثبت‌نام‌شده در باشگاه</p>
+    <div class="head"><h2>هنرجویان</h2><small>${fa(r.length)} نفر</small></div>
+    ${r.map((x,i)=>`<div class="row" style="--c:${i<3?cs[i]:belt(x.b).c}"><div class="rank ${i<3?"m":""}" style="--c:${cs[i]||""}">${fa(i+1)}</div><div class="n">${esc(x.n)}<small>${esc(x.club||"هنرجوی باشگاه")}</small><div class="mini"><b style="width:${x.p/mx*100}%"></b></div></div>${beltSVG(x.b,"bm")}<div class="pts">${x.p>0?STAR+fa(x.p):'<small class="rank-pending">امتیاز ثبت نشده</small>'}</div></div>`).join("")||emptyBox("هنوز هنرجویی ثبت‌نام نکرده است","")}`;
   },
   shop(){
     const cats=[...new Set(SHOP.map(x=>x.c).filter(Boolean))];
@@ -620,8 +629,12 @@ function render(keep){
 }
 
 const sheets={
-  fee:()=>{const d=S.debt;return`<div class="pay" style="--c:${d>0?"#e11d38":"#1b8a4b"}"><div style="display:flex;justify-content:space-between;align-items:center"><div class="chip"></div><span style="font-weight:800">${esc(S.club)}</span></div><div><span class="st">${d>0?"پرداخت نشده":"تسویه شده"}</span><b>${d>0?fa(d):"✓"}</b><span style="opacity:.9">${d>0?"تومان · بدهی شما":"بدهی ندارید"}</span></div></div>
-    <label class="lbl" for="debt">مبلغ بدهی (تومان) — مخصوص مربی</label><input class="field" id="debt" inputmode="numeric" value="${d||""}" placeholder="مثلاً ۸۵۰۰۰۰">`},
+  fee:()=>{
+    const records=Array.isArray(S.fees)?S.fees:[];
+    if(!records.length)return emptyBox("هنوز اطلاعات شهریه ثبت نشده است","پس از ثبت اطلاعات توسط مدیریت، جزئیات هر ماه در این قسمت نمایش داده می‌شود.");
+    let running=0;
+    return`<div class="fee-table"><div class="fee-line fee-head"><span>ماه</span><span>مبلغ بدهی</span><span>جمع کل</span></div>${records.map(item=>{const amount=Math.max(0,Number(item.amount)||0);running+=amount;const total=Number.isFinite(Number(item.total))&&item.total!==""?Math.max(0,Number(item.total)):running;return`<div class="fee-line"><b>${esc(item.month||"—")}</b><span>${fa(amount)} تومان</span><strong>${fa(total)} تومان</strong></div>`}).join("")}</div>`;
+  },
   terms:()=>{const k=S.tb||S.belt;return`<div class="chips">${BELTS.map(b=>`<button data-tb="${b.id}" aria-pressed="${k===b.id}" style="--c:${b.c};--tc:${dark(b.id)?"#fff":"#111"}">${b.n}</button>`).join("")}</div>${(TERMS[k]||[]).map((t,i)=>`<div class="row" style="--c:${belt(k).c}"><div class="no">${fa(i+1)}</div><div class="n">${t[0]}</div><span style="color:var(--mute);font-weight:700">${t[1]}</span></div>`).join("")}`},
   show:()=>SHOW.map((x,i)=>`<div class="row" style="--c:var(--red)"><div class="no">${fa(i+1)}</div><div class="n">${x.n}<small>سطح ${dots(lvl(x.p))}</small></div><div class="pts">${STAR}${fa(x.p)}</div></div>`).join("")
 };
@@ -633,7 +646,6 @@ function openSheet(k){
   cur=k;activeSheet={type:"sheet",key:k};
   $("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">${titles[k]}</h2><button class="x" id="close" aria-label="بستن">${I("x")}</button></div>${sheets[k]()}`;
   showVeil();recordAppStep();
-  const d=$("#debt");if(d)d.oninput=()=>{S.debt=+d.value.replace(/[^\d]/g,"")||0;save();$("#feeBtn").classList.toggle("hot",S.debt>0)};
 }
 let lockedScrollY=0,bodyScrollStyles=null,lastFocusedElement=null;
 function showVeil(){if(!$("#veil").classList.contains("on")){if(!restoringHistory)lastFocusedElement=document.activeElement;lockedScrollY=window.scrollY||window.pageYOffset;bodyScrollStyles={position:document.body.style.position,top:document.body.style.top,left:document.body.style.left,right:document.body.style.right,width:document.body.style.width,overflow:document.body.style.overflow};document.body.style.position="fixed";document.body.style.top=`-${lockedScrollY}px`;document.body.style.left="0";document.body.style.right="0";document.body.style.width="100%";document.body.style.overflow="hidden";}$("#veil").classList.add("on");const first=$("#sheet").querySelector("button:not([disabled]),input:not([disabled]),a[href]");(first||$("#sheet")).focus({preventScroll:true});}
