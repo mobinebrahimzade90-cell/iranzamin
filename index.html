@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0e1b3d">
+<meta name="theme-color" content="#105568">
 <meta name="description" content="باشگاه تکواندو؛ آموزش حرکات، فرم‌ها، اصطلاحات و پیگیری فعالیت هنرجویان.">
 <title>باشگاه تکواندو</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- release sync: home and learning redesign -->
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
   --bg:#eaf8f8; --card:#ffffff; --ink:#123b45; --mute:#66858b; --line:#cfe5e7;
@@ -18,9 +18,6 @@
   --sh1:0 1px 2px rgba(12,23,54,.08),0 8px 18px -8px rgba(12,23,54,.22);
   --sh2:0 3px 6px rgba(12,23,54,.1),0 24px 40px -14px rgba(12,23,54,.42);
   --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-@media (prefers-color-scheme:dark){
-  :root{--bg:#070d1f;--card:#111b38;--ink:#eef1fa;--mute:#8f9cbc;--line:#22305a;--hi:inset 0 1px 0 rgba(255,255,255,.07);--sh1:0 1px 2px #0007,0 8px 18px -8px #000b;--sh2:0 3px 6px #0007,0 24px 40px -14px #000d}
 }
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
 ::selection{background:var(--red);color:#fff}
@@ -76,8 +73,8 @@ h2{font-size:18px;font-weight:900}
 /* ---------- cards ---------- */
 .card{background:var(--card);border-radius:22px;padding:20px;box-shadow:var(--sh1),var(--hi);position:relative;overflow:hidden;border:1px solid rgba(12,23,54,.05)}
 .card.cn::before{content:"";position:absolute;inset-inline-end:10px;top:10px;width:14px;height:14px;border-top:2px solid var(--line);border-inline-end:2px solid var(--line);border-radius:0 4px 0 0;opacity:.9}
-.tilt{transform:perspective(900px) translateY(var(--ty,0)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .2s ease-out,box-shadow .3s}
-.tilt:hover{--ty:-6px;box-shadow:var(--sh2),var(--hi)}
+.tilt{transition:transform .18s ease-out,box-shadow .22s}
+.tilt:hover{transform:translateY(-3px);box-shadow:var(--sh2),var(--hi)}
 .tilt::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:.3s;background:radial-gradient(circle at var(--mx,50%) var(--my,0%),rgba(255,255,255,.38),transparent 55%)}
 .tilt:hover::after{opacity:1}
 .grid{display:grid;gap:14px}
@@ -90,7 +87,7 @@ h2{font-size:18px;font-weight:900}
   background:radial-gradient(90% 120% at 100% 0%,rgba(36,80,214,.55),transparent 55%),radial-gradient(70% 90% at 0% 100%,rgba(225,29,56,.28),transparent 60%),linear-gradient(135deg,var(--navy) 0%,var(--navy2) 100%);
   box-shadow:0 30px 46px -22px rgba(12,23,54,.9),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06)}
 .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(112deg,transparent 56%,rgba(225,29,56,.95) 56.2%,rgba(163,15,38,.95) 63%,transparent 63.2%,transparent 66.5%,rgba(255,255,255,.14) 66.7%,rgba(255,255,255,.14) 68%,transparent 68.2%)}
-.hero::after{content:"";position:absolute;inset:0;background:var(--noise);opacity:.09;mix-blend-mode:overlay;pointer-events:none}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.07),transparent 48%,rgba(0,0,0,.035));pointer-events:none}
 .hero>*{position:relative;z-index:1}
 .rings{position:absolute!important;inset-inline-start:-90px;bottom:-110px;width:330px;height:330px;border-radius:50%;z-index:0!important;box-shadow:0 0 0 22px rgba(255,255,255,.04),0 0 0 48px rgba(255,255,255,.035),0 0 0 78px rgba(255,255,255,.025)}
 .tg{position:absolute!important;inset-inline-start:-20px;bottom:-40px;width:210px;animation:spin 50s linear infinite;filter:drop-shadow(0 16px 20px rgba(0,0,0,.55));z-index:0!important}
@@ -400,15 +397,6 @@ body.auth-processing .auth-progress{display:flex}
 
 
 /* ---------- Iran Zamin: calm turquoise theme ---------- */
-@media (prefers-color-scheme:dark){
-  :root{
-    --bg:#eaf8f8;--card:#fff;--ink:#123b45;--mute:#66858b;--line:#cfe5e7;
-    --navy:#105568;--navy2:#176f80;--red:#168b9b;--red2:#116b7a;--blue:#55c2cb;
-    --hi:inset 0 1px 0 rgba(255,255,255,.9);
-    --sh1:0 1px 2px rgba(16,85,104,.07),0 8px 18px -8px rgba(16,85,104,.18);
-    --sh2:0 3px 6px rgba(16,85,104,.09),0 24px 40px -14px rgba(16,85,104,.28)
-  }
-}
 body{background-image:radial-gradient(circle,rgba(16,85,104,.075) 1px,transparent 1.5px)}
 ::selection{background:#168b9b;color:#fff}
 :focus-visible{outline-color:#168b9b}
@@ -426,8 +414,8 @@ header::after{background:linear-gradient(90deg,#55c2cb,#d9f3f2,#168b9b)}
 .hero::before{background:linear-gradient(112deg,transparent 56%,rgba(85,194,203,.55) 56.2%,rgba(22,139,155,.65) 63%,transparent 63.2%,transparent 66.5%,rgba(255,255,255,.14) 66.7%,rgba(255,255,255,.14) 68%,transparent 68.2%)}
 .hero .hi{color:#d0eeee}
 .hero .hi::before{background:#55c2cb;box-shadow:0 0 10px rgba(85,194,203,.6)}
-.ticker{background:linear-gradient(180deg,#176f80,#105568)}
-.ticker .lab{background:linear-gradient(135deg,#168b9b,#116b7a)}
+.ticker{background:linear-gradient(135deg,#dc2626,#991b1b)}
+.ticker .lab{background:linear-gradient(135deg,#7f1d1d,#b91c1c)}
 .feat{background:linear-gradient(135deg,#168b9b,#116b7a)}
 .btn{color:#116b7a}
 
@@ -449,7 +437,6 @@ header::after{background:linear-gradient(90deg,#55c2cb,#d9f3f2,#168b9b)}
 </div><button class="auth-submit" id="authSubmit" type="submit">ورود به باشگاه</button><div class="auth-progress" role="status"><span>در حال ورود به میدان</span><i></i></div><div class="auth-error" id="authError" role="alert"></div></form>
 <div class="auth-bottom">اطلاعات حساب و رمز عبور در سامانه احراز هویت ذخیره می‌شود.</div>
 </section></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <header><div class="wrap bar">
   <button class="me" id="meBtn" aria-label="پروفایل من" title="پروفایل من"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></button>
   <nav class="tabs" role="tablist" aria-label="بخش‌های اصلی" id="tabs"></nav>
@@ -465,6 +452,7 @@ header::after{background:linear-gradient(90deg,#55c2cb,#d9f3f2,#168b9b)}
 <div id="toast"><span></span></div>
 <div class="veil" id="veil"><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" tabindex="-1"></div></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 
 /* Supabase Auth */
@@ -500,7 +488,7 @@ async function loadMember(user){
  ]);
  if(pr.error||card.error||members.error)throw new Error("اطلاعات حساب یا فهرست هنرجویان دریافت نشد. اتصال و دسترسی‌ها را بررسی کنید.");
  IS_ADMIN=!role.error&&role.data?.role==="admin";adminPanelOpen=false;
- try{await loadClubContent();subscribeClubContent()}catch(contentError){console.warn("Club content could not be loaded",contentError);toast("محتوای مشترک دریافت نشد؛ اتصال را بررسی کنید.")}
+ subscribeClubContent();loadClubContent().then(()=>{if(!document.body.classList.contains("auth-loading")&&!document.body.classList.contains("auth-locked"))render(1)}).catch(contentError=>{console.warn("Club content could not be loaded",contentError);toast("محتوای مشترک دریافت نشد؛ اتصال را بررسی کنید.")});
  PRIVATE_PROFILE=pr.data;S.name=card.data.display_name;S.club=card.data.club_name;S.belt=pr.data.belt_id;S.dan=pr.data.dan;S.fees=Array.isArray(pr.data.fees)?pr.data.fees:[];
  RANKING=(members.data||[]).map(m=>({n:m.display_name,club:m.club_name,b:m.user_id===user.id?pr.data.belt_id:"white",p:m.user_id===user.id?S.pts:0,me:m.user_id===user.id}));
  save();hideAuth();render();history.replaceState(appSnapshot(),"","#app");
@@ -873,13 +861,15 @@ const views={
 };
 
 function countUp(){
-  document.querySelectorAll("[data-count]").forEach(el=>{
+  const items=document.querySelectorAll("[data-count]");
+  if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){items.forEach(el=>el.textContent=fa(+el.dataset.count||0));return}
+  items.forEach(el=>{
     const v=+el.dataset.count,t0=performance.now();
-    (function f(t){const k=Math.min(1,(t-t0)/900);el.textContent=fa(Math.round(v*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0);
+    (function f(t){const k=Math.min(1,(t-t0)/650);el.textContent=fa(Math.round(v*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(f)})(t0);
   });
 }
 function render(keep){
-  chrome();const m=$("#view");m.style.animation="none";m.offsetHeight;m.style.animation="";
+  chrome();const m=$("#view");
   m.innerHTML=(S.tab==="profile"&&adminPanelOpen&&IS_ADMIN)?adminPanelHTML():views[S.tab]();if(!keep)window.scrollTo(0,0);countUp();const ticker=$("#noticeTicker");if(ticker){ticker.addEventListener("pointerdown",()=>ticker.classList.add("is-paused"));}
   const q=$("#q");if(q){q.oninput=()=>{$("#list").innerHTML=shopHTML(q.value)};q.oninput()}
   const fq=$("#formQ");if(fq){fq.oninput=()=>{$("#formGrid").innerHTML=formCards(FORMS,fq.value)};fq.oninput()}
@@ -973,24 +963,17 @@ document.addEventListener("submit",e=>{const adminForm=e.target.closest("#adminM
 document.addEventListener("input",e=>{if(e.target.id==="adminSearch"){adminQuery=e.target.value;renderAdminMembers()}});
 document.addEventListener("change",e=>{const i=e.target.dataset.moveDone;if(i===undefined)return;const n=+i;S.completedMoves=S.completedMoves||[];if(e.target.checked){if(!S.completedMoves.includes(n))S.completedMoves.push(n)}else S.completedMoves=S.completedMoves.filter(x=>x!==n);save();toast(e.target.checked?"انجام حرکت ثبت شد":"ثبت انجام حرکت برداشته شد")});
 
-/* اثر سه‌بعدی و درخشش هولوگرافیک هنگام هاور */
-document.addEventListener("pointermove",e=>{
-  if(e.pointerType==="touch")return;
-  const t=e.target.closest(".tilt");if(!t)return;
-  const r=t.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
-  t.style.setProperty("--rx",((.5-y)*7)+"deg");t.style.setProperty("--ry",((x-.5)*7)+"deg");
-  t.style.setProperty("--mx",x*100+"%");t.style.setProperty("--my",y*100+"%");
-});
-document.addEventListener("pointerout",e=>{
-  const t=e.target.closest&&e.target.closest(".tilt");
-  if(t&&!t.contains(e.relatedTarget)){t.style.setProperty("--rx","0deg");t.style.setProperty("--ry","0deg")}
-});
-/* نوار پیشرفت اسکرول و کوچک‌شدن هدر */
+/* نوار پیشرفت اسکرول و کوچک‌شدن هدر؛ به‌روزرسانی حداکثر یک‌بار در هر فریم */
+let scrollFrame=0;
 addEventListener("scroll",()=>{
-  const h=document.documentElement,p=h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight);
-  $("#sp").style.width=(p*100)+"%";document.body.classList.toggle("sc",h.scrollTop>20);
+  if(scrollFrame)return;
+  scrollFrame=requestAnimationFrame(()=>{
+    scrollFrame=0;
+    const h=document.documentElement,p=h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight);
+    const progress=$("#sp");if(progress)progress.style.width=(p*100)+"%";
+    document.body.classList.toggle("sc",h.scrollTop>20);
+  });
 },{passive:true});
-render();
 history.replaceState(appSnapshot(),"","#app");
 initAuth();
 addEventListener("popstate",e=>{
