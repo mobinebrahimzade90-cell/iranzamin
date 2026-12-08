@@ -12,8 +12,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#e8ebf2; --card:#fff; --ink:#0f172a; --mute:#66728c; --line:#dfe3ec;
-  --navy:#0c1736; --navy2:#162a63; --red:#e11d38; --red2:#a30f26; --blue:#2450d6; --gold:#f2b705; --silver:#a9b3c6; --bronze:#c27a3e; --green:#1fa05a;
+  --bg:#eaf8f8; --card:#ffffff; --ink:#123b45; --mute:#66858b; --line:#cfe5e7;
+  --navy:#105568; --navy2:#176f80; --red:#168b9b; --red2:#116b7a; --blue:#55c2cb; --gold:#e5ad32; --silver:#a9bfc2; --bronze:#b98255; --green:#278d68;
   --belt:#fff; --hi:inset 0 1px 0 rgba(255,255,255,.9);
   --sh1:0 1px 2px rgba(12,23,54,.08),0 8px 18px -8px rgba(12,23,54,.22);
   --sh2:0 3px 6px rgba(12,23,54,.1),0 24px 40px -14px rgba(12,23,54,.42);
@@ -397,6 +397,39 @@ body.auth-processing .auth-progress{display:flex}
 .content-admin-save{padding:12px;border-radius:12px;background:var(--red);color:#fff;font-weight:900}
 .content-admin-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0 14px}
 .content-admin-head h3{font-size:16px;font-weight:900}
+
+
+/* ---------- Iran Zamin: calm turquoise theme ---------- */
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#eaf8f8;--card:#fff;--ink:#123b45;--mute:#66858b;--line:#cfe5e7;
+    --navy:#105568;--navy2:#176f80;--red:#168b9b;--red2:#116b7a;--blue:#55c2cb;
+    --hi:inset 0 1px 0 rgba(255,255,255,.9);
+    --sh1:0 1px 2px rgba(16,85,104,.07),0 8px 18px -8px rgba(16,85,104,.18);
+    --sh2:0 3px 6px rgba(16,85,104,.09),0 24px 40px -14px rgba(16,85,104,.28)
+  }
+}
+body{background-image:radial-gradient(circle,rgba(16,85,104,.075) 1px,transparent 1.5px)}
+::selection{background:#168b9b;color:#fff}
+:focus-visible{outline-color:#168b9b}
+header{background:linear-gradient(180deg,#105568,#0d485b);box-shadow:0 10px 26px -10px rgba(10,65,78,.4),inset 0 -1px 0 rgba(255,255,255,.12)}
+header::after{background:linear-gradient(90deg,#55c2cb,#d9f3f2,#168b9b)}
+.tab{color:#c0e0e3}
+.tab:hover{background:rgba(255,255,255,.12);color:#fff}
+.tab[aria-selected=true]{background:linear-gradient(135deg,#168b9b,#116b7a);box-shadow:0 8px 18px -7px rgba(17,107,122,.5),inset 0 1px 0 rgba(255,255,255,.3)}
+.me{background:rgba(255,255,255,.1)}
+.profile-popover button[data-profile-choice="admin"]{background:#105568}
+.sub button[aria-pressed=true]{background:linear-gradient(135deg,#176f80,#105568);box-shadow:0 8px 14px -5px rgba(16,85,104,.42),inset 0 1px 0 rgba(255,255,255,.2)}
+.head h2::before{background:linear-gradient(#55c2cb,#168b9b);box-shadow:0 4px 8px -2px rgba(22,139,155,.35)}
+.card{border-color:rgba(16,85,104,.07)}
+.hero{background:radial-gradient(90% 120% at 100% 0%,rgba(85,194,203,.35),transparent 55%),radial-gradient(70% 90% at 0% 100%,rgba(22,139,155,.22),transparent 60%),linear-gradient(135deg,#105568 0%,#176f80 100%);box-shadow:0 28px 42px -22px rgba(16,85,104,.48),inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.06)}
+.hero::before{background:linear-gradient(112deg,transparent 56%,rgba(85,194,203,.55) 56.2%,rgba(22,139,155,.65) 63%,transparent 63.2%,transparent 66.5%,rgba(255,255,255,.14) 66.7%,rgba(255,255,255,.14) 68%,transparent 68.2%)}
+.hero .hi{color:#d0eeee}
+.hero .hi::before{background:#55c2cb;box-shadow:0 0 10px rgba(85,194,203,.6)}
+.ticker{background:linear-gradient(180deg,#176f80,#105568)}
+.ticker .lab{background:linear-gradient(135deg,#168b9b,#116b7a)}
+.feat{background:linear-gradient(135deg,#168b9b,#116b7a)}
+.btn{color:#116b7a}
 
 </style>
 </head>
