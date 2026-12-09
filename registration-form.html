@@ -372,7 +372,7 @@
   <form id="regForm" class="form-body" novalidate>
 
     <div id="formError" class="form-error" hidden>
-      لطفاً فیلدهای الزامیِ مشخص شده با حاشیه قرمز را تکمیل کنید. تا تکمیل نشدن این موارد، فایل PDF ذخیره نمیشود.
+      لطفاً فیلدهای الزامیِ مشخص شده با حاشیه قرمز را تکمیل کنید. تا تکمیل نشدن موارد الزامی، اطلاعات ذخیره نمی‌شود.
     </div>
 
     <!-- ---------- مشخصات فردی ---------- -->
@@ -786,18 +786,17 @@
 
     <!-- ===== دو توضیح بالای دکمهها ===== -->
     <div class="pre-save-notes">
-      <p class="note-print">ذخیره و ارسال فرم برای مربّی به منزله تایید و صحت اطلاعات وارد شده در فرم می باشد .</p>
-      <p class="note-screen">لطفا جهت ارسال فرم برای مربی یا مسئول مربوطه ابتدا فایل راهنما که بهمراه فرم برایتان ارسال شده است را مشاهده کنید .</p>
+      <p class="note-print">اطلاعات واردشده پس از ذخیره برای بررسی مربی ثبت می‌شود.</p>
+      <p class="note-screen">پس از ذخیره اطلاعات، این فرم را ببندید و ثبت‌نام حساب کاربری را ادامه دهید.</p>
     </div>
 
     <div class="actions no-print">
-      <button type="submit" class="btn btn-primary">ذخیره به صورت PDF</button>
+      <button type="submit" class="btn btn-primary">ذخیره اطلاعات</button>
       <button type="button" class="btn btn-secondary" id="resetBtn">پاک کردن فرم</button>
     </div>
 
     <p class="hint no-print">
-      پس از زدن دکمه «ذخیره به صورت PDF»، پنجره چاپ باز میشود؛ در بخش «مقصد / Destination» گزینه
-      <b>Save as PDF</b> را انتخاب کرده و روی «ذخیره» بزنید.
+      با زدن دکمه «ذخیره اطلاعات»، اطلاعات فرم ثبت می‌شود و می‌توانید ثبت‌نام حساب کاربری را ادامه دهید.
     </p>
 
   </form>
@@ -1119,19 +1118,30 @@
     }
   });
 
-  /* ================== ۶) ارسال فرم → ذخیره PDF (تکفایل) ================== */
-  var isPrinting = false;
-  var originalTitle = document.title;
-  window.addEventListener('afterprint', function () {
-    isPrinting = false;
-    document.title = originalTitle;
-  });
+  /* ================== ۶) ذخیره اطلاعات فرم در سامانه ================== */
+  function collectRegistrationData() {
+    var fields = [];
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!el || el.disabled || ['submit','button','reset','hidden'].indexOf(el.type) !== -1) return;
+      if (el.type === 'radio' && !el.checked) return;
+
+      var label = el.id ? document.querySelector('label[for="' + el.id + '"]') : null;
+      if (!label && el.closest) label = el.closest('label');
+      var labelText = (label ? label.textContent : (el.name || el.id || 'اطلاعات'))
+        .replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+
+      var value = '';
+      if (el.type === 'checkbox') value = el.checked ? 'بله' : 'خیر';
+      else if (el.tagName === 'SELECT') value = el.selectedOptions && el.selectedOptions[0] ? el.selectedOptions[0].textContent.trim() : el.value;
+      else value = String(el.value || '').trim();
+
+      if (value) fields.push({ label: labelText || el.name || el.id || 'اطلاعات', value: value });
+    });
+    return fields;
+  }
 
   form.addEventListener('submit', function (e) {
     e.preventDefault();
-
-    if (isPrinting) { return; }
-
     var bad = validate();
 
     if (bad) {
@@ -1145,22 +1155,20 @@
     }
 
     errorBox.hidden = true;
-    isPrinting = true;
+    var payload = collectRegistrationData();
+    if (!payload.length) {
+      errorBox.textContent = 'اطلاعاتی برای ذخیره پیدا نشد؛ فرم را بررسی کنید.';
+      errorBox.hidden = false;
+      return;
+    }
 
-    var n = (document.getElementById('name').value || '').trim();
-    var f = (document.getElementById('family').value || '').trim();
-    var fileName = (n + ' ' + f).trim();
-    if (fileName) { document.title = fileName; }
+    window.parent.postMessage({
+      type: 'iranzamin-registration-saved',
+      payload: payload
+    }, window.location.origin);
 
-    setTimeout(function () {
-      try { window.print(); }
-      finally {
-        setTimeout(function () {
-          isPrinting = false;
-          document.title = originalTitle;
-        }, 1500);
-      }
-    }, 150);
+    var saveButton = form.querySelector('button[type="submit"]');
+    if (saveButton) saveButton.textContent = 'ذخیره شد ✓';
   });
 
   /* ================== ۷) پاک کردن فرم ================== */
