@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>فرم ثبت نام آکادمی قهرمانی تکواندو ایران زمین</title>
+<style>
+  :root{
+    --navy:#0b2d4d;
+    --page:#ededed;
+    --card:#f8f8f8;
+    --line:#b9c0c7;
+    --text:#1b1b1b;
+    --err:#d32f2f;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--page);
+    color:var(--text);
+    font-family:Tahoma,"Segoe UI",Arial,sans-serif;
+    font-size:17px;
+    line-height:1.75;
+    direction:rtl;
+    -webkit-text-size-adjust:100%;
+  }
+  [hidden]{display:none !important;}
+
+  .page{
+    max-width:920px;
+    margin:14px auto 40px;
+    background:var(--card);
+    border-radius:12px;
+    box-shadow:0 4px 18px rgba(0,0,0,.13);
+    overflow:hidden;
+  }
+
+  /* ================= هدر ================= */
+  .form-header{
+    background:var(--navy);
+    padding:12px 14px 16px;
+  }
+  .hdr-date{
+    text-align:left;
+    font-size:12px;
+    color:#d9dfe5;
+    margin:0;
+  }
+  .form-header h1{
+    margin:0;
+    font-size:23px;
+    font-weight:bold;
+    color:#e4e7ea;
+    text-align:center;
+    padding:10px 6px;
+    line-height:1.7;
+  }
+
+  /* ================= بدنه فرم ================= */
+  .form-body{
+    background:var(--card);
+    padding:14px 14px 26px;
+  }
+
+  .section-title{
+    font-size:17px;
+    font-weight:bold;
+    color:var(--navy);
+    background:#e6ecf2;
+    border-right:6px solid var(--navy);
+    border-radius:6px;
+    padding:7px 10px;
+    margin:22px 0 14px;
+  }
+  .section-title:first-of-type{margin-top:6px;}
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px 18px;
+  }
+  .full{grid-column:1 / -1;}
+  @media (max-width:720px){
+    .grid{grid-template-columns:1fr;}
+  }
+
+  .field{
+    display:flex;
+    flex-direction:column;
+    gap:5px;
+    min-width:0;
+  }
+  .field label{
+    font-size:17px;
+    color:#222;
+  }
+  .req{color:var(--err);font-weight:bold;}
+
+  .field input[type="text"],
+  .field select,
+  .field textarea{
+    font-family:inherit;
+    font-size:17px;
+    color:var(--text);
+    width:100%;
+    padding:9px 10px;
+    border:1.5px solid var(--line);
+    border-radius:7px;
+    background:#fff;
+    outline:none;
+    transition:border-color .15s, box-shadow .15s;
+  }
+  .field textarea{resize:vertical;line-height:1.8;}
+  .field input[type="text"]:focus,
+  .field select:focus,
+  .field textarea:focus{
+    border-color:var(--navy);
+    box-shadow:0 0 0 3px rgba(11,45,77,.13);
+  }
+  .ltr{direction:ltr;text-align:left;}
+
+  /* تاریخ تولد: هر سه فیلد در یک سطر */
+  .dob{
+    display:grid;
+    grid-template-columns:1fr 1.5fr 1fr;
+    gap:10px;
+  }
+  .dob > select{min-width:0;width:100%;}
+
+  /* چکباکس و رادیو */
+  .check-field{gap:4px;}
+  .check-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:7px 10px;
+    border:1.5px dashed #cfd6dc;
+    border-radius:7px;
+    background:#fdfdfd;
+  }
+  .check-row label{font-size:17px;cursor:pointer;margin:0;}
+  input[type="checkbox"],input[type="radio"]{
+    accent-color:var(--navy);
+    width:20px;height:20px;
+    min-width:20px;
+    cursor:pointer;
+    margin:0;
+  }
+  .radio-group{
+    display:flex;
+    flex-wrap:wrap;
+    gap:18px;
+    padding:9px 10px;
+    border:1.5px solid var(--line);
+    border-radius:7px;
+    background:#fff;
+  }
+  .radio-group label{
+    display:flex;
+    align-items:center;
+    gap:7px;
+    cursor:pointer;
+    margin:0;
+  }
+
+  .sub-panel{
+    background:#eef2f6;
+    border:1.5px solid #d3dbe3;
+    border-radius:9px;
+    padding:12px;
+  }
+
+  /* خطاها */
+  .err-msg{
+    display:none;
+    color:var(--err);
+    font-size:14px;
+  }
+  .field.invalid .err-msg{display:block;}
+  .field.invalid input[type="text"],
+  .field.invalid select,
+  .field.invalid textarea{
+    border:2px solid var(--err);
+    background:#fff5f5;
+  }
+  .field.invalid .radio-group,
+  .field.invalid .check-row{
+    border:2px solid var(--err);
+    background:#fff5f5;
+  }
+  .field.invalid > label{color:var(--err);}
+
+  .form-error{
+    background:#fdecec;
+    border:2px solid var(--err);
+    color:#a01818;
+    border-radius:8px;
+    padding:10px 12px;
+    margin:4px 0 14px;
+    font-size:16px;
+  }
+
+  /* آیین نامه */
+  .rules-box{
+    background:#fff;
+    border:1.5px solid var(--line);
+    border-radius:9px;
+    padding:12px 14px;
+    max-height:300px;
+    overflow-y:auto;
+    font-size:16px;
+    line-height:2;
+  }
+  .rules-box h3{
+    font-size:16px;
+    color:var(--navy);
+    margin:14px 0 6px;
+  }
+  .rules-box h3:first-child{margin-top:0;}
+  .rules-box p{margin:0 0 8px;text-align:justify;}
+
+  /* دکمهها */
+  .actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:12px;
+    justify-content:center;
+    margin-top:26px;
+  }
+  .btn{
+    font-family:inherit;
+    font-size:17px;
+    font-weight:bold;
+    padding:12px 26px;
+    border-radius:9px;
+    border:none;
+    cursor:pointer;
+    transition:opacity .15s, transform .1s;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn-primary{background:var(--navy);color:#fff;}
+  .btn-primary:hover{opacity:.9;}
+  .btn-secondary{background:#dde3e9;color:#333;}
+  .btn-secondary:hover{background:#cfd7df;}
+  .hint{
+    text-align:center;
+    font-size:14px;
+    color:#666;
+    margin:14px 0 0;
+  }
+
+  /* ===== دو توضیح بالای دکمه ذخیره ===== */
+  .pre-save-notes{
+    margin-top:24px;
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .pre-save-notes p{
+    margin:0;
+    text-align:center;
+    border-radius:8px;
+    padding:8px 12px;
+    font-size:15px;
+    line-height:1.8;
+  }
+  .note-print{
+    background:#e6ecf2;
+    color:var(--navy);
+    font-weight:bold;
+    border:1.5px solid #c3cfdb;
+  }
+  .note-screen{
+    background:#fff8e6;
+    color:#7a5a12;
+    border:1.5px solid #f0d78a;
+  }
+
+  /* ================= چاپ / PDF ================= */
+  @media print{
+    @page{size:A4;margin:10mm;}
+    html,body{background:#fff !important;}
+    .no-print{display:none !important;}
+    .page{
+      max-width:100%;
+      margin:0;
+      border-radius:0;
+      box-shadow:none;
+      background:#fff;
+      overflow:visible;
+    }
+    .form-body{background:#fff;padding:8px 0 0;}
+    .form-header{
+      border-radius:0;
+      padding:8px 10px 10px;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+    .form-header h1{font-size:19px;padding:7px 4px;}
+    .hdr-date{font-size:12px;margin-bottom:6px;}
+    .section-title{
+      margin:14px 0 9px;
+      padding:5px 8px;
+      font-size:16px;
+      break-after:avoid;
+      page-break-after:avoid;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+    .grid{gap:7px 12px;}
+    .field{gap:2px;break-inside:avoid;page-break-inside:avoid;}
+    .field label{font-size:15px;}
+    .field input[type="text"],
+    .field select,
+    .field textarea{
+      font-size:15px;
+      padding:4px 7px;
+      border:1px solid #8b949c;
+      border-radius:4px;
+    }
+    .radio-group,.check-row{padding:5px 8px;}
+    .check-row label,.radio-group label{font-size:15px;}
+    .sub-panel{padding:8px;background:#f3f5f8;}
+
+    /* آیین نامه در چاپ */
+    .rules-box{
+      display:block !important;
+      max-height:none;
+      overflow:visible;
+      font-size:11px;
+      line-height:1.6;
+      padding:8px 10px;
+      break-inside:avoid;
+      page-break-inside:avoid;
+    }
+    .rules-box h3{font-size:12px;margin:7px 0 3px;}
+    .rules-box p{margin:0 0 4px;}
+
+    .err-msg{display:none !important;}
+    .field.invalid input,.field.invalid select,.field.invalid textarea{
+      border:1px solid #8b949c;background:#fff;
+    }
+    .btn,.hint{display:none !important;}
+
+    /* جملهی راهنما (note-screen) در چاپ نمایش داده نشود */
+    .note-screen{display:none !important;}
+
+    /* جملهی تایید، در چاپ با اندازهی مناسب */
+    .pre-save-notes{margin-top:12px;}
+    .pre-save-notes p{
+      font-size:12px;
+      padding:6px 10px;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+      break-inside:avoid;
+      page-break-inside:avoid;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ============ هدر ============ -->
+  <header class="form-header">
+    <div class="hdr-date"><span id="todayDate">—</span></div>
+    <h1>فرم ثبت نام آکادمی قهرمانی تکواندو ایران زمین</h1>
+  </header>
+
+  <!-- ============ فرم ============ -->
+  <form id="regForm" class="form-body" novalidate>
+
+    <div id="formError" class="form-error" hidden>
+      لطفاً فیلدهای الزامیِ مشخص شده با حاشیه قرمز را تکمیل کنید. تا تکمیل نشدن این موارد، فایل PDF ذخیره نمیشود.
+    </div>
+
+    <!-- ---------- مشخصات فردی ---------- -->
+    <div class="section-title">مشخصات فردی</div>
+    <div class="grid">
+
+      <div class="field">
+        <label for="name">نام <span class="req">*</span></label>
+        <input type="text" id="name" autocomplete="off">
+        <span class="err-msg">پر کردن این فیلد الزامی است</span>
+      </div>
+
+      <div class="field">
+        <label for="family">نام خانوادگی <span class="req">*</span></label>
+        <input type="text" id="family" autocomplete="off">
+        <span class="err-msg">پر کردن این فیلد الزامی است</span>
+      </div>
+
+      <div class="field">
+        <label for="fatherName">نام پدر <span class="req">*</span></label>
+        <input type="text" id="fatherName" autocomplete="off">
+        <span class="err-msg">پر کردن این فیلد الزامی است</span>
+      </div>
+
+      <div class="field">
+        <label for="nationalCode">کد ملی/شماره پاسپورت/شماره یکتا <span class="req">*</span></label>
+        <input type="text" id="nationalCode" inputmode="numeric" data-numeric maxlength="10" autocomplete="off">
+        <span class="err-msg">پر کردن این فیلد الزامی است</span>
+      </div>
+
+      <div class="field full">
+        <label>تاریخ تولد <span class="req">*</span></label>
+        <div class="dob">
+          <select id="birthDay"><option value="">روز</option></select>
+          <select id="birthMonth"><option value="">ماه</option></select>
+          <select id="birthYear"><option value="">سال</option></select>
+        </div>
+        <span class="err-msg">تاریخ تولد را کامل انتخاب کنید</span>
+      </div>
+
+      <div class="field">
+        <label for="gender">جنسیت <span class="req">*</span></label>
+        <select id="gender">
+          <option value="">انتخاب کنید</option>
+          <option value="مرد">مرد</option>
+          <option value="زن">زن</option>
+        </select>
+        <span class="err-msg">پر کردن این فیلد الزامی است</span>
+      </div>
+
+      <div class="field">
+        <label for="birthProvince">استان محل تولد <span class="req">*</span></label>
+        <select id="birthProvince">
+          <option value="">انتخاب کنید</option>
+          <option>آذربایجان شرقی</option>
+          <option>آذربایجان غربی</option>
+          <option>اردبیل</option>
+          <option>اصفهان</option>
+          <option>البرز</option>
+          <option>ایلام</option>
+          <option>بوشهر</option>
+          <option>تهران</option>
+          <option>چهارمحال و بختیاری</option>
+          <option>خراسان جنوبی</option>
+          <option>خراسان رضوی</option>
+          <option>خراسان شمالی</option>
+          <option>خوزستان</option>
+          <option>زنجان</option>
+          <option>سمنان</option>
+          <option>سیستان و بلوچستان</option>
+          <option>فارس</option>
+          <option>قزوین</option>
+          <option>قم</option>
+          <option>کردستان</option>
+          <option>کرمان</option>
+          <option>کرمانشاه</option>
+          <option>کهگیلویه و بویراحمد</option>
+          <option>گلستان</option>
+          <option>گیلان</option>
+          <option>لرستان</option>
+          <option>مازندران</option>
+          <option>مرکزی</option>
+          <option>هرمزگان</option>
+          <option>همدان</option>
+          <option>یزد</option>
+        </select>
+        <span class="err-msg">پر کردن این فیلد الزامی است</span>
+      </div>
+
+      <div class="field">
+        <label for="birthCity">شهرستان محل تولد <span class="req">*</span></label>
+        <select id="birthCity">
+          <option value="">ابتدا استان را انتخاب کنید</option>
+        </select>
+        <span class="err-msg">پر کردن این فیلد الزامی است</span>
+      </div>
+
+      <div class="field check-field">
+        <div class="check-row">
+          <input type="checkbox" id="nonIranian">
+          <label for="nonIranian">غیر ایرانی هستم</label>
+        </div>
+      </div>
+
+      <div class="field" id="panelCountry" hidden>
+        <label for="country">کشور</label>
+        <input type="text" id="country" autocomplete="off">
+      </div>
+
+      <div class="field">
+        <label for="latinName">نام لاتین <span class="req">*</span></label>
+        <input type="text" id="latinName" class="ltr" data-latin autocomplete="off">
+        <span class="err-msg">این فیلد الزامی است و فقط باید با حروف انگلیسی (A-Z) پر شود</span>
+      </div>
+
+      <div class="field">
+        <label for="latinFamily">نام خانوادگی لاتین <span class="req">*</span></label>
+        <input type="text" id="latinFamily" class="ltr" data-latin autocomplete="off">
+        <span class="err-msg">این فیلد الزامی است و فقط باید با حروف انگلیسی (A-Z) پر شود</span>
+      </div>
+
+      <div class="field">
+        <label for="latinFatherName">نام پدر لاتین <span class="req">*</span></label>
+        <input type="text" id="latinFatherName" class="ltr" data-latin autocomplete="off">
+        <span class="err-msg">این فیلد الزامی است و فقط باید با حروف انگلیسی (A-Z) پر شود</span>
+      </div>
+
+      <!-- ===== استان و شهرستان محل سکونت (بالای آدرس) ===== -->
+      <div class="field">
+        <label for="resProvince">استان محل سکونت <span class="req">*</span></label>
+        <select id="resProvince">
+          <option value="">انتخاب کنید</option>
+          <option>آذربایجان شرقی</option>
+          <option>آذربایجان غربی</option>
+          <option>اردبیل</option>
+          <option>اصفهان</option>
+          <option>البرز</option>
+          <option>ایلام</option>
+          <option>بوشهر</option>
+          <option>تهران</option>
+          <option>چهارمحال و بختیاری</option>
+          <option>خراسان جنوبی</option>
+          <option>خراسان رضوی</option>
+          <option>خراسان شمالی</option>
+          <option>خوزستان</option>
+          <option>زنجان</option>
+          <option>سمنان</option>
+          <option>سیستان و بلوچستان</option>
+          <option>فارس</option>
+          <option>قزوین</option>
+          <option>قم</option>
+          <option>کردستان</option>
+          <option>کرمان</option>
+          <option>کرمانشاه</option>
+          <option>کهگیلویه و بویراحمد</option>
+          <option>گلستان</option>
+          <option>گیلان</option>
+          <option>لرستان</option>
+          <option>مازندران</option>
+          <option>مرکزی</option>
+          <option>هرمزگان</option>
+          <option>همدان</option>
+          <option>یزد</option>
+        </select>
+        <span class="err-msg">پر کردن این فیلد الزامی است</span>
+      </div>
+
+      <div class="field">
+        <label for="resCity">شهرستان محل سکونت <span class="req">*</span></label>
+        <select id="resCity">
+          <option value="">ابتدا استان را انتخاب کنید</option>
+        </select>
+        <span class="err-msg">پر کردن این فیلد الزامی است</span>
+      </div>
+      <!-- ===== پایان ===== -->
+
+      <div class="field full">
+        <label for="address">آدرس محل سکونت <span class="req">*</span></label>
+        <textarea id="address" rows="3" autocomplete="off"></textarea>
+        <span class="err-msg">پر کردن این فیلد الزامی است</span>
+      </div>
+
+      <div class="field">
+        <label for="landline">تلفن ثابت <span class="req">*</span></label>
+        <input type="text" id="landline" inputmode="numeric" data-numeric maxlength="11" autocomplete="off">
+        <span class="err-msg">پر کردن این فیلد الزامی است</span>
+      </div>
+
+      <div class="field">
+        <label for="mobile">تلفن همراه <span class="req">*</span></label>
+        <input type="text" id="mobile" inputmode="numeric" data-numeric maxlength="11" autocomplete="off">
+        <span class="err-msg">پر کردن این فیلد الزامی است</span>
+      </div>
+
+      <div class="field">
+        <label for="postalCode">کد پستی <span class="req">*</span></label>
+        <input type="text" id="postalCode" inputmode="numeric" data-numeric maxlength="10" autocomplete="off">
+        <span class="err-msg">پر کردن این فیلد الزامی است</span>
+      </div>
+
+      <div class="field">
+        <label for="marital">وضعیت تاهل <span class="req">*</span></label>
+        <select id="marital">
+          <option value="">انتخاب کنید</option>
+          <option value="مجرد">مجرد</option>
+          <option value="متاهل">متأهل</option>
+        </select>
+        <span class="err-msg">پر کردن این فیلد الزامی است</span>
+      </div>
+
+    </div>
+
+    <!-- ---------- اطلاعات تکمیلی ---------- -->
+    <div class="section-title">اطلاعات تکمیلی</div>
+    <div class="grid">
+
+      <div class="field check-field full">
+        <div class="check-row">
+          <input type="checkbox" id="veteran">
+          <label for="veteran">جانباز جنگی هستم</label>
+        </div>
+      </div>
+
+      <div class="field check-field full">
+        <div class="check-row">
+          <input type="checkbox" id="disability">
+          <label for="disability">نقص عضو دارم</label>
+        </div>
+      </div>
+
+      <div class="field full" id="panelDisability" hidden>
+        <label for="disabilityDesc">شرح نقص</label>
+        <textarea id="disabilityDesc" rows="2"></textarea>
+      </div>
+
+      <div class="field check-field full">
+        <div class="check-row">
+          <input type="checkbox" id="martyrFamily">
+          <label for="martyrFamily">خانواده شهدا هستم</label>
+        </div>
+      </div>
+
+      <div class="field" id="panelMartyrRelative" hidden>
+        <label for="martyrRelative">نسبت</label>
+        <input type="text" id="martyrRelative">
+      </div>
+
+      <div class="field" id="panelMartyrDate" hidden>
+        <label for="martyrDate">تاریخ شهادت</label>
+        <input type="text" id="martyrDate">
+      </div>
+
+      <div class="field">
+        <label for="education">تحصیلات <span class="req">*</span></label>
+        <select id="education">
+          <option value="">انتخاب کنید</option>
+          <option>زیر دیپلم</option>
+          <option>دیپلم</option>
+          <option>فوق دیپلم</option>
+          <option>کارشناسی</option>
+          <option>کارشناسی ارشد</option>
+          <option>دکتری</option>
+          <option>حوزوی</option>
+        </select>
+        <span class="err-msg">پر کردن این فیلد الزامی است</span>
+      </div>
+
+      <div class="field">
+        <label for="fieldOfStudy">رشته تحصیلی</label>
+        <input type="text" id="fieldOfStudy">
+      </div>
+
+      <div class="field full" data-group="foreignLang">
+        <label>آشنا به زبان خارجی <span class="req">*</span></label>
+        <div class="radio-group">
+          <label><input type="radio" name="foreignLang" value="مبتدی"> مبتدی</label>
+          <label><input type="radio" name="foreignLang" value="متوسط"> متوسط</label>
+          <label><input type="radio" name="foreignLang" value="حرفهای">  حرفهای</label>
+        </div>
+        <span class="err-msg">انتخاب یکی از گزینهها الزامی است</span>
+      </div>
+
+      <div class="field">
+        <label for="height">قد (سانتیمتر)</label>
+        <input type="text" id="height" inputmode="numeric" data-numeric maxlength="3">
+      </div>
+
+      <div class="field">
+        <label for="weight">وزن (کیلوگرم)</label>
+        <input type="text" id="weight" inputmode="numeric" data-numeric maxlength="3">
+      </div>
+
+      <div class="field check-field full">
+        <div class="check-row">
+          <input type="checkbox" id="illness">
+          <label for="illness">سابقه بیماری زمینه ای یا ارثی دارم</label>
+        </div>
+      </div>
+
+      <div class="field full" id="panelIllness" hidden>
+        <label for="illnessDesc">شرح بیماری</label>
+        <textarea id="illnessDesc" rows="3"></textarea>
+      </div>
+
+      <div class="field check-field full">
+        <div class="check-row">
+          <input type="checkbox" id="surgery">
+          <label for="surgery">سابقه شکستگی یا عمل جراحی دارم</label>
+        </div>
+      </div>
+
+      <div class="field full" id="panelSurgery" hidden>
+        <label for="surgeryDesc">شرح دهید</label>
+        <textarea id="surgeryDesc" rows="3"></textarea>
+      </div>
+
+      <div class="field check-field full">
+        <div class="check-row">
+          <input type="checkbox" id="sportBg">
+          <label for="sportBg">سابقه ورزش دارم</label>
+        </div>
+      </div>
+
+      <div class="sub-panel full" id="panelSport" hidden>
+        <div class="grid">
+          <div class="field">
+            <label for="sportField">رشته ورزشی</label>
+            <input type="text" id="sportField">
+          </div>
+          <div class="field">
+            <label for="sportCoach">نام مربی</label>
+            <input type="text" id="sportCoach">
+          </div>
+          <div class="field">
+            <label for="sportDuration">مدت فعالیت</label>
+            <input type="text" id="sportDuration">
+          </div>
+          <div class="field">
+            <label>آکنون نیز فعالیت دارید</label>
+            <div class="radio-group">
+              <label><input type="radio" name="stillActive" value="بله"> بله</label>
+              <label><input type="radio" name="stillActive" value="خیر"> خیر</label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field check-field full">
+        <div class="check-row">
+          <input type="checkbox" id="taekwondoBg">
+          <label for="taekwondoBg">سابقه فعالیت در رشته تکواندو را دارم</label>
+        </div>
+      </div>
+
+      <div class="sub-panel full" id="panelTaekwondo" hidden>
+        <div class="grid">
+          <div class="field">
+            <label for="tkdCoach">نام مربی</label>
+            <input type="text" id="tkdCoach">
+          </div>
+          <div class="field">
+            <label for="tkdDuration">مدت فعالیت</label>
+            <input type="text" id="tkdDuration">
+          </div>
+          <div class="field">
+            <label for="tkdBelt">رده کمربند</label>
+            <input type="text" id="tkdBelt">
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ---------- آیین نامه ---------- -->
+    <div class="section-title">آیین نامه داخلی آکادمی قهرمانی تکواندو ایران زمین</div>
+
+    <div class="rules-box">
+      <h3>فصل اول: کلیات</h3>
+      <p>ماده ۱ ـ آکادمی ایران زمین با هدف تعلیم و تربیت جسمی و روحی افراد، سالم سازی جامعه و تعمیم رشته تکواندو، مطابق با قوانین و مقررات فدراسیون تکواندو و وزارت ورزش و جوانان فعالیت می کند.</p>
+      <p>ماده ۲ ـ اعضای مجموعه موظفند در مسیر رشد جسمی و روحی همدیگر همدلی، همکاری و احترام لازم را داشته باشند.</p>
+      <p>ماده ۳ ـ این آیین نامه برای کلیه اعضا، مربیان و کمک مربیان لازم الاجرا میباشد.</p>
+
+      <h3>فصل دوم: قوانین و مقررات</h3>
+      <p>ماده ۴ ـ هنرجویان موظفند مدارک درخواستی از سوی مدیر و مربی را به موقع در اختیار ایشان قرار دهند.</p>
+      <p>ماده ۵ ـ پرداخت شهریه، حق عضویت و هزینه های جانبی باشگاه میبایست در زمان تعیین شده در اختیار مربی مجموعه قرار بگیرد و در صورت عدم امکان پرداخت در تاریخ تعیین شده، تاریخ پرداخت و علت تأخیر توضیح داده شود.</p>
+      <p>ماده ۶ ـ تمامی اعضای مجموعه جهت جلوگیری از آسیب های اجتماعی و ایجاد حواشی، موظف به رعایت کامل شئونات اسلامی در رفتار و گفتار می باشند.</p>
+      <p>ماده ۷ ـ اعضای مجموعه به علت ایجاد محیطی سالم، می بایست نسبت به رعایت بهداشت فردی کوشا باشند.</p>
+      <p>ماده ۸ ـ تمامی اعضای مجموعه جهت حفظ کرامت دیگران، باید با احترام کامل نسبت به یکدیگر عمل کنند.</p>
+      <p>ماده ۹ ـ دستورات مربی و کمک مربیان برای اعضای مجموعه لازم الاجرا میباشد.</p>
+      <p>ماده ۱۰ ـ حضور در کلاس، رأس زمان مقرر میباشد و در صورت تأخیر بایستی از قبل با مربی مجموعه هماهنگی های لازم انجام شود؛ همچنین عدم حضور در کلاس باید با مربی مجموعه هماهنگ گردد.</p>
+      <p>ماده ۱۱ ـ حضور در کلاس باید به صورت مقرر باشد و این بخش در تعیین زمان ارتقاء کمربند لحاظ میگردد.</p>
+      <p>ماده ۱۲ ـ مراقبت از لوازم و تجهیزات باشگاه وظیفه تمامی اعضای مجموعه میباشد.</p>
+      <p>ماده ۱۳ ـ تمرین در باشگاه مربی دیگر یا در رشته ورزشی دیگر باید ابتدا با مربی مجموعه هماهنگ شود؛ این بخش باید تحت نظارت مربی مجموعه صورت پذیرد.</p>
+
+      <h3>فصل سوم: خسارات و تنبیهات</h3>
+  <p>ماده ۱۴- در صورت هر گونه آسیب به لوازم و تجهیزات باشگاه یا دیگر اعضا بصورت غیر عمد بنا به تشخصی مدیریت مجموعه اعمال مبلغ میگردد .</p>
+       <p>ماده ۱۵- در صورت عدم رعایت حقوق دیگر افراد ، توهین ، استفاده از الفاظ رکیک ، مشاجره یا درگیری فیزیکی ، عدم اجرای دستورات مربی و کمک مربیان ، حضور با تاخیر و بدون هماهنگی قبلی ، بنا به تصمیم مربی از تذکر شفاهی تا لغو عضویت دائم هنرجو  اعمال خواهد شد .</p>
+    <p>ماده ۱۶- عدم پرداخت به موقع وجوه مربوط به شهریه ، مسابقات و هزینه های جانبی ، پرداخت وجه همراه با جریمه نقدی خواهد بود.</p>
+    <p>ماده ۱۷- در صورت فعالیت بدون هماهنگی و اجازه مربی در دیگر باشگاه ها یا رشته های ورزشی دیگر بنا به تصمیم مربی از تذکر کتبی تا ارجاع به کمیته قضائی هیات تکواندو اعمال خواهد شد.</p>
+    <p>ماده ۱۸- فعالیت در محیط باشگاه باید با بیمه ورزشی باشد و در صورت عدم اقدام برای فعال شدن بیمه ورزشی از ورود به کلاس ممانعت بعمل خواهد آمد.</p>
+    <p>ماده ۱۹- فعالیت در این مجموعه ، در سایه امنیت کشور میسر گردیده است ،لذا احترام به قوانین و پرچم جمهوری اسلامی ایران از مهمترین وظایف اعضای مجموعه می باشد.</p>
+ </div>
+
+    <div class="field check-field" style="margin-top:14px;">
+      <div class="check-row">
+        <input type="checkbox" id="rulesAccept">
+        <label for="rulesAccept">آیین نامه را مطالعه کردم و میپذیرم <span class="req">*</span></label>
+      </div>
+      <span class="err-msg">پذیرش آیین نامه الزامی است</span>
+    </div>
+
+    <!-- ===== دو توضیح بالای دکمهها ===== -->
+    <div class="pre-save-notes">
+      <p class="note-print">ذخیره و ارسال فرم برای مربّی به منزله تایید و صحت اطلاعات وارد شده در فرم می باشد .</p>
+      <p class="note-screen">لطفا جهت ارسال فرم برای مربی یا مسئول مربوطه ابتدا فایل راهنما که بهمراه فرم برایتان ارسال شده است را مشاهده کنید .</p>
+    </div>
+
+    <div class="actions no-print">
+      <button type="submit" class="btn btn-primary">ذخیره به صورت PDF</button>
+      <button type="button" class="btn btn-secondary" id="resetBtn">پاک کردن فرم</button>
+    </div>
+
+    <p class="hint no-print">
+      پس از زدن دکمه «ذخیره به صورت PDF»، پنجره چاپ باز میشود؛ در بخش «مقصد / Destination» گزینه
+      <b>Save as PDF</b> را انتخاب کرده و روی «ذخیره» بزنید.
+    </p>
+
+  </form>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================== ۱) تاریخ شمسی خودکار ================== */
+  function toJalali(gy, gm, gd) {
+    var g_d_m = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
+    var jy = (gy <= 1600) ? 0 : 979;
+    gy -= (gy <= 1600) ? 621 : 1600;
+    var gy2 = (gm > 2) ? (gy + 1) : gy;
+    var days = (365 * gy) + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100)
+             + Math.floor((gy2 + 399) / 400) - 80 + gd + g_d_m[gm - 1];
+    jy += 33 * Math.floor(days / 12053);
+    days %= 12053;
+    jy += 4 * Math.floor(days / 1461);
+    days %= 1461;
+    if (days > 365) {
+      jy += Math.floor((days - 1) / 365);
+      days = (days - 1) % 365;
+    }
+    var jm = (days < 186) ? (1 + Math.floor(days / 31)) : (7 + Math.floor((days - 186) / 30));
+    var jd = 1 + ((days < 186) ? (days % 31) : ((days - 186) % 30));
+    return [jy, jm, jd];
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+  var now = new Date();
+  var j = toJalali(now.getFullYear(), now.getMonth() + 1, now.getDate());
+  document.getElementById('todayDate').textContent = j[0] + '/' + pad2(j[1]) + '/' + pad2(j[2]);
+
+  /* ================== ۲) پر کردن منوهای تاریخ تولد ================== */
+  var daySel = document.getElementById('birthDay');
+  for (var d = 1; d <= 31; d++) {
+    var od = document.createElement('option');
+    od.value = d; od.textContent = d;
+    daySel.appendChild(od);
+  }
+
+  var months = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور',
+                'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+  var monthSel = document.getElementById('birthMonth');
+  months.forEach(function (m, i) {
+    var om = document.createElement('option');
+    om.value = i + 1; om.textContent = m;
+    monthSel.appendChild(om);
+  });
+
+  var yearSel = document.getElementById('birthYear');
+  for (var y = 1405; y >= 1360; y--) {
+    var oy = document.createElement('option');
+    oy.value = y; oy.textContent = y;
+    yearSel.appendChild(oy);
+  }
+
+  /* ================== ۳) فقط عدد در فیلدهای عددی ================== */
+  var numericInputs = document.querySelectorAll('input[data-numeric]');
+  Array.prototype.forEach.call(numericInputs, function (inp) {
+    inp.addEventListener('input', function () {
+      var v = inp.value.replace(/[^0-9]/g, '');
+      if (v !== inp.value) { inp.value = v; }
+    });
+    inp.addEventListener('keypress', function (e) {
+      if (e.key && e.key.length === 1 && !/[0-9]/.test(e.key)) { e.preventDefault(); }
+    });
+    inp.addEventListener('paste', function (e) {
+      var t = (e.clipboardData || window.clipboardData).getData('text');
+      if (/[^0-9]/.test(t)) {
+        e.preventDefault();
+        inp.value = (inp.value + t.replace(/[^0-9]/g, '')).slice(0, inp.maxLength > 0 ? inp.maxLength : 999);
+      }
+    });
+  });
+
+  /* ================== ۳.۵) فیلدهای لاتین: فقط حروف انگلیسی ================== */
+  var latinInputs = document.querySelectorAll('input[data-latin]');
+  Array.prototype.forEach.call(latinInputs, function (inp) {
+    inp.addEventListener('input', function () {
+      var v = inp.value.replace(/[^A-Za-z\s'\-]/g, '');
+      if (v !== inp.value) { inp.value = v; }
+    });
+    inp.addEventListener('keypress', function (e) {
+      if (e.key && e.key.length === 1 && !/[A-Za-z\s'\-]/.test(e.key)) { e.preventDefault(); }
+    });
+    inp.addEventListener('paste', function (e) {
+      var t = (e.clipboardData || window.clipboardData).getData('text');
+      e.preventDefault();
+      var cleaned = t.replace(/[^A-Za-z\s'\-]/g, '');
+      var start = inp.selectionStart != null ? inp.selectionStart : inp.value.length;
+      var end   = inp.selectionEnd   != null ? inp.selectionEnd   : inp.value.length;
+      inp.value = inp.value.slice(0, start) + cleaned + inp.value.slice(end);
+      var pos = start + cleaned.length;
+      try { inp.setSelectionRange(pos, pos); } catch (err) {}
+    });
+  });
+
+  /* ================== ۴) نمایش/مخفی کردن فیلدهای وابسته ================== */
+  function togglePanel(checkboxId, panelIds) {
+    var cb = document.getElementById(checkboxId);
+    if (!cb) return;
+    var panels = panelIds.map(function (id) { return document.getElementById(id); })
+                        .filter(function (p) { return !!p; });
+    function sync() {
+      panels.forEach(function (p) { p.hidden = !cb.checked; });
+    }
+    cb.addEventListener('change', sync);
+    sync();
+  }
+
+  togglePanel('nonIranian',    ['panelCountry']);
+  togglePanel('disability',    ['panelDisability']);
+  togglePanel('martyrFamily',  ['panelMartyrRelative', 'panelMartyrDate']);
+  togglePanel('illness',       ['panelIllness']);
+  togglePanel('surgery',       ['panelSurgery']);
+  togglePanel('sportBg',       ['panelSport']);
+  togglePanel('taekwondoBg',   ['panelTaekwondo']);
+
+  /* ================== ۴.۵) استان ← شهرستان (منوی آبشاری) ================== */
+  var PROVINCE_CITIES = {
+    'آذربایجان شرقی': ['تبریز','مراغه','مرند','اهر','بناب','میانه','سراب','شبستر','آذرشهر','اسکو','بستانآباد','جلفا','چاراویماق','خداآفرین','عجبشیر','هریس','هشترود','ورزقان','ملکان','کلیبر'],
+    'آذربایجان غربی': ['ارومیه','خوی','میاندوآب','مهاباد','بوکان','سلماس','نقده','پیرانشهر','ماکو','سردشت','شاهیندژ','تکاب','چالدران','اشنویه','پلدشت','شوط','چایپاره'],
+    'اردبیل': ['اردبیل','پارسآباد','مشگینشهر','خلخال','گرمی','بیلهسوار','نمین','نیر','کوثر','سرعین','اصلاندوز'],
+    'اصفهان': ['اصفهان','کاشان','خمینیشهر','نجفآباد','شهرضا','شاهینشهر','فولادشهر','زرینشهر','آران و بیدگل','گلپایگان','اردستان','نطنز','سمیرم','فریدن','فریدونشهر','چادگان','خوانسار','دهاقان','مبارکه','نایین','دولتآباد','برخوار','لنجان','تیران و کرون','بوئین و میاندشت','کوهپایه','هرند','ورزنه'],
+    'البرز': ['کرج','فردیس','کمالشهر','نظرآباد','هشتگرد','اشتهارد','طالقان','چهارباغ','محمدشهر','ماهدشت','گرمدره','آسارا'],
+    'ایلام': ['ایلام','ایوان','آبدانان','دهلران','درهشهر','مهران','چرداول','ملکشاهی','بدره','سیروان','هلیلان'],
+    'بوشهر': ['بوشهر','برازجان','بندر گناوه','بندر دیلم','بندر دیر','بندر کنگان','بندر ریگ','جم','عسلویه','دشتی','دشتستان','تنگستان','دلوار','خورموج'],
+    'تهران': ['تهران','اسلامشهر','شهریار','قدس','ملارد','پاکدشت','ورامین','پردیس','دماوند','فیروزکوه','رباطکریم','بهارستان','پیشوا','قرچک','شمیرانات','لواسان','چهاردانگه','نسیمشهر','صباشهر','وحیدیه','باقرشهر','گلستان','صفادشت','جواد آباد'],
+    'چهارمحال و بختیاری': ['شهرکرد','بروجن','فارسان','لردگان','سامان','فرخشهر','هفشجان','اردل','کیار','بن','فلارد','خانمیرزا'],
+    'خراسان جنوبی': ['بیرجند','قائن','فردوس','نهبندان','طبس','سربیشه','درمیان','بشرویه','خوسف','زیرکوه','سرایان'],
+    'خراسان رضوی': ['مشهد','نیشابور','سبزوار','تربت حیدریه','قوچان','کاشمر','تربت جام','گناباد','خواف','تایباد','چناران','سرخس','فریمان','بردسکن','خلیلآباد','جغتای','جوبین','رشتخوار','زاوه','باخرز','بجستان','مهولات','بینالود','داورزن','صالحآباد','کلات','گلبهار','مشهدریزه'],
+    'خراسان شمالی': ['بجنورد','شیروان','اسفراین','آشخانه','گرمه','جاجرم','فاروج','راز','سنخواست','صفیآباد'],
+    'خوزستان': ['اهواز','آبادان','خرمشهر','دزفول','اندیمشک','بهبهان','ماهشهر','شوشتر','شوش','ایذه','مسجد سلیمان','رامهرمز','امیدیه','باغملک','هندیجان','لالی','هفتکل','رامشیر','شادگان','هویزه','کارون','باوی','حمیدیه','گتوند','دشت آزادگان','بندر ماهشهر','اروندکنار'],
+    'زنجان': ['زنجان','ابهر','خرمدره','قیدار','صایینقلعه','ماهنشان','طارم','ایجرود','سلطانیه','هیدج'],
+    'سمنان': ['سمنان','شاهرود','گرمسار','دامغان','مهدیشهر','میامی','بسطام','ایوانکی','آرادان','امیرآباد'],
+    'سیستان و بلوچستان': ['زاهدان','زابل','چابهار','ایرانشهر','سراوان','خاش','کنارک','میرجاوه','نیکشهر','قصرقند','سرباز','زهک','هیرمند','نیمروز','هامون','دلگان','فنوج','مهرستان','سیب و سوران','بمپور'],
+    'فارس': ['شیراز','مرودشت','کازرون','جهرم','فسا','داراب','لار','نیریز','آباده','اقلید','سپیدان','استهبان','زریندشت','خرامه','سروستان','قیر و کارزین','فراشبند','فیروزآباد','مهر','لامرد','خنج','گراش','ارسنجان','بوانات','خرمبید','رستم','کوهچنار','پاسارگاد','بیضا','سرچهان','کوار','ممسنی'],
+    'قزوین': ['قزوین','الوند','تاکستان','آبیک','بوئینزهرا','آوج','محمدیه','شال','اقبالیه'],
+    'قم': ['قم','جعفریه','دستجرد','قنوات','سلفچگان','کهک'],
+    'کردستان': ['سنندج','سقز','مریوان','بانه','قروه','بیجار','کامیاران','دیواندره','دهگلان','سروآباد'],
+    'کرمان': ['کرمان','سیرجان','رفسنجان','جیرفت','بم','زرند','کهنوج','بردسیر','راور','انار','شهربابک','منوجان','ریگان','فهرج','نرماشیر','قلعه گنج','رودبار جنوب','ارزوئیه','کوهبنان','رابر','فاریاب','عنبرآباد','جازموریان'],
+    'کرمانشاه': ['کرمانشاه','اسلامآباد غرب','هرسین','کنگاور','سنقر','پاوه','جوانرود','صحنه','قصر شیرین','گیلانغرب','سرپل ذهاب','روانسر','دالاهو','ثلاث باباجانی'],
+    'کهگیلویه و بویراحمد': ['یاسوج','دوگنبدان','دهدشت','سیسخت','لیکک','چرام','باشت','مارگون','لنده'],
+    'گلستان': ['گرگان','گنبد کاووس','علیآباد کتول','آققلا','بندر ترکمن','کردکوی','آزادشهر','مینودشت','رامیان','بندر گز','کلاله','مراوهتپه','گمیشان','گالیکش','نوکنده'],
+    'گیلان': ['رشت','بندر انزلی','لاهیجان','لنگرود','آستارا','تالش','رودسر','رودبار','فومن','صومعهسرا','آستانه اشرفیه','ماسال','املش','شفت','سیاهکل','خمام','رضوانشهر','کوچصفهان','سنگر','لوشان','منجیل','رستمآباد'],
+    'لرستان': ['خرمآباد','بروجرد','دورود','الیگودرز','کوهدشت','نورآباد','ازنا','پلدختر','الشتر','چگنی','رومشکان'],
+    'مازندران': ['ساری','بابل','آمل','قائمشهر','بهشهر','چالوس','نوشهر','تنکابن','رامسر','نکا','جویبار','فریدونکنار','محمودآباد','نور','بابلسر','عباسآباد','گلوگاه','سوادکوه','پل سفید','زیرآب','کیاسر','بلده','میاندورود','سیمرغ','چمستان','کجور','مرزنآباد','نشتارود'],
+    'مرکزی': ['اراک','ساوه','خمین','محلات','دلیجان','تفرش','آشتیان','شازند','زرندیه','فرمهین','کمیجان','خنداب','هندودر','غرقآباد','پرندک','مامونیه','نراق'],
+    'هرمزگان': ['بندرعباس','میناب','دهبارز','بندر لنگه','قشم','کیش','بندر خمیر','رودان','پارسیان','بستک','حاجیآباد','ابوموسی','سیریک','بشاگرد','جاسک','بندر کنگ','فین'],
+    'همدان': ['همدان','ملایر','نهاوند','تویسرکان','اسدآباد','بهار','کبودراهنگ','رزن','فامنین','لالجین','گلتپه','قروه درجزین','سامن','سرکان','مریانج','جورقان'],
+    'یزد': ['یزد','میبد','اردکان','بافق','مهریز','ابرکوه','تفت','اشکذر','خاتم','طبس','زارچ','مروست','بهاباد','هرات','نیر','عقدا']
+  };
+
+  function fillCities(provinceSelId, citySelId) {
+    var pSel = document.getElementById(provinceSelId);
+    var cSel = document.getElementById(citySelId);
+    if (!pSel || !cSel) return;
+
+    function refresh() {
+      var prov = pSel.value;
+      cSel.innerHTML = '';
+      var first = document.createElement('option');
+      first.value = '';
+      first.textContent = prov ? 'انتخاب کنید' : 'ابتدا استان را انتخاب کنید';
+      cSel.appendChild(first);
+
+      var cities = PROVINCE_CITIES[prov] || [];
+      cities.forEach(function (c) {
+        var o = document.createElement('option');
+        o.value = c;
+        o.textContent = c;
+        cSel.appendChild(o);
+      });
+      cSel.value = '';
+    }
+
+    pSel.addEventListener('change', refresh);
+    refresh();
+  }
+
+  fillCities('birthProvince', 'birthCity');
+  fillCities('resProvince',   'resCity');
+
+  /* ================== ۴.۶) پیششماره تلفن ثابت بر اساس شهرستان سکونت ================== */
+  var PROVINCE_AREA_CODES = {
+    'آذربایجان شرقی': '041',
+    'آذربایجان غربی': '044',
+    'اردبیل': '045',
+    'اصفهان': '031',
+    'البرز': '026',
+    'ایلام': '084',
+    'بوشهر': '077',
+    'تهران': '021',
+    'چهارمحال و بختیاری': '038',
+    'خراسان جنوبی': '056',
+    'خراسان رضوی': '051',
+    'خراسان شمالی': '058',
+    'خوزستان': '061',
+    'زنجان': '024',
+    'سمنان': '023',
+    'سیستان و بلوچستان': '054',
+    'فارس': '071',
+    'قزوین': '028',
+    'قم': '025',
+    'کردستان': '087',
+    'کرمان': '034',
+    'کرمانشاه': '083',
+    'کهگیلویه و بویراحمد': '074',
+    'گلستان': '017',
+    'گیلان': '013',
+    'لرستان': '066',
+    'مازندران': '011',
+    'مرکزی': '086',
+    'هرمزگان': '076',
+    'همدان': '081',
+    'یزد': '035'
+  };
+
+  var landlineEl = document.getElementById('landline');
+
+  function updateLandlinePrefix() {
+    var prov = document.getElementById('resProvince').value;
+    var city = document.getElementById('resCity').value;
+    var code = '';
+    if (prov && city) {
+      code = PROVINCE_AREA_CODES[prov] || '';
+    }
+    landlineEl.dataset.prefix = code;
+    landlineEl.value = code;
+  }
+
+  document.getElementById('resProvince').addEventListener('change', updateLandlinePrefix);
+  document.getElementById('resCity').addEventListener('change', updateLandlinePrefix);
+
+  landlineEl.addEventListener('input', function () {
+    var p = landlineEl.dataset.prefix || '';
+    if (!p) return;
+    if (landlineEl.value.indexOf(p) !== 0) {
+      landlineEl.value = p;
+    }
+  });
+
+  /* ================== ۵) اعتبارسنجی ================== */
+  var form     = document.getElementById('regForm');
+  var errorBox = document.getElementById('formError');
+
+  var REQUIRED = [
+    'name', 'family', 'fatherName', 'nationalCode',
+    'birthDay', 'birthMonth', 'birthYear',
+    'gender', 'birthProvince', 'birthCity',
+    'latinName', 'latinFamily', 'latinFatherName',
+    'resProvince', 'resCity',
+    'address', 'landline', 'mobile', 'postalCode',
+    'marital', 'education', 'rulesAccept'
+  ];
+
+  var LATIN_IDS = ['latinName', 'latinFamily', 'latinFatherName'];
+  var LATIN_RE  = /^[A-Za-z][A-Za-z\s'\-]*$/;
+
+  function clearInvalid() {
+    Array.prototype.forEach.call(form.querySelectorAll('.invalid'), function (el) {
+      el.classList.remove('invalid');
+    });
+    errorBox.hidden = true;
+  }
+
+  function markInvalid(el) {
+    var f = el.closest ? el.closest('.field') : null;
+    if (f) { f.classList.add('invalid'); } else { el.classList.add('invalid'); }
+  }
+
+  function validate() {
+    clearInvalid();
+    var firstBad = null;
+
+    REQUIRED.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el) return;
+      var ok;
+      if (el.type === 'checkbox') {
+        ok = el.checked;
+      } else if (LATIN_IDS.indexOf(id) !== -1) {
+        /* فیلد لاتین: باید پر باشد و فقط حروف انگلیسی داشته باشد */
+        var v = (el.value || '').trim();
+        ok = v !== '' && LATIN_RE.test(v);
+      } else {
+        ok = (el.value || '').trim() !== '';
+      }
+      if (!ok) {
+        markInvalid(el);
+        if (!firstBad) { firstBad = el; }
+      }
+    });
+
+    var langChecked = form.querySelector('input[name="foreignLang"]:checked');
+    if (!langChecked) {
+      var grp = form.querySelector('[data-group="foreignLang"]');
+      if (grp) {
+        grp.classList.add('invalid');
+        if (!firstBad) { firstBad = grp; }
+      }
+    }
+    return firstBad;
+  }
+
+  form.addEventListener('input', function (e) {
+    var f = e.target.closest ? e.target.closest('.field') : null;
+    if (f) { f.classList.remove('invalid'); }
+  });
+  form.addEventListener('change', function (e) {
+    var f = e.target.closest ? e.target.closest('.field') : null;
+    if (f) { f.classList.remove('invalid'); }
+    if (e.target.name === 'foreignLang') {
+      var grp = form.querySelector('[data-group="foreignLang"]');
+      if (grp) { grp.classList.remove('invalid'); }
+    }
+  });
+
+  /* ================== ۶) ارسال فرم → ذخیره PDF (تکفایل) ================== */
+  var isPrinting = false;
+  var originalTitle = document.title;
+  window.addEventListener('afterprint', function () {
+    isPrinting = false;
+    document.title = originalTitle;
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+
+    if (isPrinting) { return; }
+
+    var bad = validate();
+
+    if (bad) {
+      errorBox.hidden = false;
+      try { bad.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+      catch (err) { bad.scrollIntoView(); }
+      if (typeof bad.focus === 'function') {
+        try { bad.focus({ preventScroll: true }); } catch (err2) { }
+      }
+      return;
+    }
+
+    errorBox.hidden = true;
+    isPrinting = true;
+
+    var n = (document.getElementById('name').value || '').trim();
+    var f = (document.getElementById('family').value || '').trim();
+    var fileName = (n + ' ' + f).trim();
+    if (fileName) { document.title = fileName; }
+
+    setTimeout(function () {
+      try { window.print(); }
+      finally {
+        setTimeout(function () {
+          isPrinting = false;
+          document.title = originalTitle;
+        }, 1500);
+      }
+    }, 150);
+  });
+
+  /* ================== ۷) پاک کردن فرم ================== */
+  document.getElementById('resetBtn').addEventListener('click', function () {
+    if (!confirm('آیا از پاک کردن تمام اطلاعات فرم مطمئن هستید؟')) { return; }
+    form.reset();
+    clearInvalid();
+    ['panelCountry', 'panelDisability', 'panelMartyrRelative', 'panelMartyrDate',
+     'panelIllness', 'panelSurgery', 'panelSport', 'panelTaekwondo']
+      .forEach(function (id) {
+        var p = document.getElementById(id);
+        if (p) { p.hidden = true; }
+      });
+
+    ['birthCity', 'resCity'].forEach(function (id) {
+      var s = document.getElementById(id);
+      if (!s) return;
+      s.innerHTML = '';
+      var o = document.createElement('option');
+      o.value = '';
+      o.textContent = 'ابتدا استان را انتخاب کنید';
+      s.appendChild(o);
+    });
+
+    landlineEl.dataset.prefix = '';
+    landlineEl.value = '';
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+
+})();
+</script>
+
+</body>
+</html>
