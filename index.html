@@ -493,7 +493,7 @@ const SUPABASE_URL="https://uycpkpmcvdqlpjyjzyvp.supabase.co";
 const SUPABASE_KEY="sb_publishable_Z5hSxbV3W8xQExhGHqaNSQ_HUTD_c1b";
 let authClient=null;
 let PRIVATE_PROFILE=null,authMode="login",authBusy=false,IS_ADMIN=false,ADMIN_MEMBERS=[],ADMIN_REQUESTS=[],adminPanelOpen=false,adminPanelSection="members",adminQuery="",adminClub="",realtimeContentChannel=null,adminMemberDraftFees=[],adminMemberDraftMedals=[];
-let registrationReturnFocus=null;
+let registrationReturnFocus=null,registrationDraft=null;
 let attendanceClub="باشگاه سیدالشهدا",attendanceDate=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),attendanceRoster=[],attendanceMarks=Object.create(null),attendanceLoadToken=0,attendanceSaveBusy=false;
 const authEmail=username=>String(username||"").trim().toLowerCase()+"@members.iranzamin.com";
 function openRegistrationModal(){
@@ -542,6 +542,15 @@ async function initAuth(){
  if(!window.supabase?.createClient){showAuth("اتصال سامانه ورود برقرار نشد. صفحه را دوباره بارگذاری کنید.");return}
  showAuthLoading();
  authClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ window.addEventListener("message",e=>{
+  const frame=$("#registrationFrame");
+  if(e.origin!==window.location.origin||e.source!==frame.contentWindow)return;
+  if(e.data?.type!=="iranzamin-registration-saved"||!Array.isArray(e.data.payload)||!e.data.payload.length)return;
+  registrationDraft=e.data.payload;
+  $("#registrationOpen").textContent="فرم ثبت‌نام ذخیره شد ✓";
+  closeRegistrationModal();
+  toast("اطلاعات فرم ذخیره شد؛ حالا ثبت‌نام حساب کاربری را ادامه دهید.");
+ });
  $("#registrationOpen").addEventListener("click",openRegistrationModal);
  $("#registrationClose").addEventListener("click",closeRegistrationModal);
  $("#registrationModal").addEventListener("click",e=>{if(e.target.id==="registrationModal")closeRegistrationModal()});
@@ -564,8 +573,9 @@ async function submitAuth(e){
   if(authMode==="signup"){
    const displayName=$("#authDisplay").value.trim(),familyName=$("#authFamilyName").value.trim(),clubName=$("#authClub").value.trim();
    if(displayName.length<2||familyName.length<2||!["باشگاه سیدالشهدا","ایلیا"].includes(clubName))throw new Error("نام نمایشی، نام خانوادگی و یکی از دو باشگاه را انتخاب کنید.");
+    if(!Array.isArray(registrationDraft)||!registrationDraft.length)throw new Error("ابتدا فرم ثبت‌نام را تکمیل و دکمه «ذخیره اطلاعات» را بزنید.");
    const {data:available,error:availabilityError}=await authClient.rpc("is_username_available",{p_username:username});if(availabilityError)throw new Error("بررسی نام کاربری انجام نشد؛ دوباره تلاش کنید.");if(!available)throw new Error("این نام کاربری قبلاً در باشگاه ثبت شده؛ یک نام کاربری دیگر انتخاب کن.");
-   const {data,error}=await authClient.auth.signUp({email:authEmail(username),password,options:{data:{username,display_name:displayName,family_name:familyName,club_name:clubName}}});if(error)throw error;
+   const {data,error}=await authClient.auth.signUp({email:authEmail(username),password,options:{data:{username,display_name:displayName,family_name:familyName,club_name:clubName,registration_data:registrationDraft}}});if(error)throw error;registrationDraft=null;$("#registrationOpen").textContent="مشاهده فرم ثبت‌نام و آیین‌نامه";
    if(data.session)await authClient.auth.signOut();
    authModeSet("login");showAuth(data.session?"درخواست عضویت شما با موفقیت ثبت شد و اکنون در انتظار تأیید مربی است. پس از تأیید مربی می‌توانید وارد حساب شوید.":"درخواست عضویت شما ثبت شد. پس از تأیید ایمیل و تأیید مربی، امکان ورود به باشگاه فعال می‌شود.");return;
   }else{const {data,error}=await authClient.auth.signInWithPassword({email:authEmail(username),password});if(error)throw error;user=data.user}
@@ -714,7 +724,7 @@ function renderAdminMembers(){
  const list=ADMIN_MEMBERS.filter(x=>(!adminClub||x.club_name===adminClub)&&(!q||[x.display_name,x.family_name,x.username,x.club_name].some(v=>String(v||"").toLocaleLowerCase("fa").includes(q))));
  const count=$("#adminMemberCount");if(count)count.textContent=fa(list.length)+" هنرجو";
  const target=$("#adminMembersList");if(!target)return;
- target.innerHTML=list.length?list.map(x=>`<div class="admin-person"><div class="person-info"><b>${esc(x.display_name)}</b><small>${esc(x.family_name||"نام خانوادگی ثبت نشده")} · ${esc(x.club_name||"باشگاه ثبت نشده")} · ${esc(belt(x.belt_id||"white").n)}</small></div><div class="admin-person-tools"><button type="button" class="admin-shortcut" title="ویرایش کمربند" aria-label="ویرایش کمربند ${esc(x.display_name)}" data-admin-edit-belt="${x.user_id}"><svg viewBox="0 0 24 24"><path d="M3 9h18v6H3zM8 9v6m8-6v6"/></svg></button><button type="button" class="admin-shortcut money" title="مدیریت شهریه" aria-label="مدیریت شهریه ${esc(x.display_name)}" data-admin-edit-fees="${x.user_id}">$</button><button type="button" class="admin-shortcut" title="ثبت مدال" aria-label="ثبت مدال ${esc(x.display_name)}" data-admin-edit-medals="${x.user_id}">🏅</button></div></div>`).join(""):emptyBox("هنرجویی پیدا نشد","فیلتر یا عبارت جستجو را تغییر دهید.");
+ target.innerHTML=list.length?list.map(x=>`<div class="admin-person" data-admin-open-member="${x.user_id}" role="button" tabindex="0" aria-label="مشاهده اطلاعات ثبت‌نام ${esc(x.display_name)}"><div class="person-info"><b>${esc(x.display_name)}</b><small>${esc(x.family_name||"نام خانوادگی ثبت نشده")} · ${esc(x.club_name||"باشگاه ثبت نشده")} · ${esc(belt(x.belt_id||"white").n)}</small></div><div class="admin-person-tools"><button type="button" class="admin-shortcut" title="ویرایش کمربند" aria-label="ویرایش کمربند ${esc(x.display_name)}" data-admin-edit-belt="${x.user_id}"><svg viewBox="0 0 24 24"><path d="M3 9h18v6H3zM8 9v6m8-6v6"/></svg></button><button type="button" class="admin-shortcut money" title="مدیریت شهریه" aria-label="مدیریت شهریه ${esc(x.display_name)}" data-admin-edit-fees="${x.user_id}">$</button><button type="button" class="admin-shortcut" title="ثبت مدال" aria-label="ثبت مدال ${esc(x.display_name)}" data-admin-edit-medals="${x.user_id}">🏅</button></div></div>`).join(""):emptyBox("هنرجویی پیدا نشد","فیلتر یا عبارت جستجو را تغییر دهید.");
 }
 function attendancePanelHTML(){
  return `<div class="admin-section-title"><span>ثبت حضور و غیاب</span><small>ثبت ماندگار سوابق</small></div>
@@ -877,16 +887,38 @@ async function saveContentItem(key,beltId,index){
 
 async function loadAdminData(){
  if(!IS_ADMIN)throw new Error("دسترسی ادمین ندارید.");
- const [members,requests,profiles]=await Promise.all([
+ const [members,requests,profiles,registrationDetails]=await Promise.all([
   authClient.from("member_cards").select("user_id,display_name,club_name").order("display_name",{ascending:true}),
   authClient.from("membership_requests").select("user_id,username,display_name,family_name,club_name,created_at").eq("status","pending").order("created_at",{ascending:true}),
-  authClient.from("member_profiles").select("user_id,username,family_name,belt_id,dan,fees,medals")
+  authClient.from("member_profiles").select("user_id,username,family_name,belt_id,dan,fees,medals"),
+  authClient.from("member_registration_details").select("user_id,registration_data,submitted_at")
  ]);
- if(members.error||requests.error||profiles.error)throw new Error("دریافت اطلاعات پنل مدیریت انجام نشد.");
- const profileMap=new Map((profiles.data||[]).map(p=>[p.user_id,p]));
- ADMIN_MEMBERS=(members.data||[]).map(m=>({...m,...(profileMap.get(m.user_id)||{}),fees:Array.isArray(profileMap.get(m.user_id)?.fees)?profileMap.get(m.user_id).fees:[],medals:Array.isArray(profileMap.get(m.user_id)?.medals)?profileMap.get(m.user_id).medals:[]}));ADMIN_REQUESTS=requests.data||[];
+ if(members.error||requests.error||profiles.error||registrationDetails.error)throw new Error("دریافت اطلاعات پنل مدیریت انجام نشد.");
+ const profileMap=new Map((profiles.data||[]).map(p=>[p.user_id,p])),registrationMap=new Map((registrationDetails.data||[]).map(p=>[p.user_id,p]));
+ ADMIN_MEMBERS=(members.data||[]).map(m=>({...m,...(profileMap.get(m.user_id)||{}),registration_data:registrationMap.get(m.user_id)?.registration_data||[],registration_submitted_at:registrationMap.get(m.user_id)?.submitted_at||null,fees:Array.isArray(profileMap.get(m.user_id)?.fees)?profileMap.get(m.user_id).fees:[],medals:Array.isArray(profileMap.get(m.user_id)?.medals)?profileMap.get(m.user_id).medals:[]}));ADMIN_REQUESTS=requests.data||[];
 }
 function medalLabel(type){return type==="gold"?"🥇 طلا":type==="silver"?"🥈 نقره":"🥉 برنز"}
+function openAdminRegistrationDetails(userId){
+ if(!IS_ADMIN)return toast("دسترسی ندارید");
+ const member=ADMIN_MEMBERS.find(x=>x.user_id===userId);if(!member)return toast("هنرجو پیدا نشد");
+ const rows=Array.isArray(member.registration_data)?member.registration_data:[];
+ activeSheet={type:"adminRegistrationDetails",userId};
+ const details=rows.length?rows.map(r=>`<div class="detail-block"><b>${esc(r.label||"اطلاعات")}</b><p>${esc(r.value||"—")}</p></div>`).join(""):emptyBox("فرم ثبت‌نام ذخیره نشده است","برای این هنرجو اطلاعات فرم ثبت‌نام در سامانه موجود نیست.");
+ $("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">اطلاعات ثبت‌نام · ${esc(member.display_name)}</h2><button class="x" id="close" aria-label="بستن">${I("x")}</button></div><div class="detail-block"><b>نام کاربری</b><p>${esc(member.username||"—")}</p></div><div class="detail-block"><b>باشگاه</b><p>${esc(member.club_name||"—")}</p></div><div class="admin-registration-details">${details}</div><button type="button" class="content-admin-save" data-admin-download-registration="${userId}" ${rows.length?"":"disabled"}>دریافت PDF اطلاعات</button>${rows.length?'<small class="lead">در پنجره چاپ، گزینه «Save as PDF» را انتخاب کنید.</small>':""}`;
+ if(!$("#veil").classList.contains("on")){showVeil();recordAppStep();}
+}
+function printAdminRegistrationDetails(userId){
+ if(!IS_ADMIN)return toast("دسترسی ندارید");
+ const member=ADMIN_MEMBERS.find(x=>x.user_id===userId);if(!member)return toast("هنرجو پیدا نشد");
+ const rows=Array.isArray(member.registration_data)?member.registration_data:[];
+ if(!rows.length)return toast("اطلاعات فرم ثبت‌نام برای این هنرجو موجود نیست.");
+ const win=window.open("","_blank");
+ if(!win)return toast("پنجره چاپ باز نشد؛ اجازه بازشدن پنجره جدید را فعال کنید.");
+ const table=rows.map(r=>`<tr><th>${esc(r.label||"اطلاعات")}</th><td>${esc(r.value||"—")}</td></tr>`).join("");
+ const html=`<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>فرم ثبت‌نام - ${esc(member.display_name)}</title><style>body{font-family:Tahoma,Arial,sans-serif;color:#172b35;margin:24px;line-height:1.9}h1{font-size:21px;text-align:center;margin:0 0 8px}p.meta{text-align:center;color:#52656d;margin:0 0 22px;font-size:12px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5d9;padding:8px 10px;text-align:right;vertical-align:top;font-size:12px}th{width:32%;background:#eef2f3}@page{size:A4;margin:14mm}@media print{body{margin:0}tr{break-inside:avoid}}</style></head><body><h1>فرم اطلاعات ثبت‌نام هنرجو</h1><p class="meta">${esc(member.display_name)} · ${esc(member.club_name||"")} · ${esc(member.username||"")}</p><table><tbody>${table}</tbody></table></body></html>`;
+ win.document.open();win.document.write(html);win.document.close();
+ setTimeout(()=>{win.focus();win.print();},350);
+}
 function renderAdminMemberEditor(userId,kind){
  const member=ADMIN_MEMBERS.find(x=>x.user_id===userId);if(!member)return toast("هنرجو پیدا نشد");
  activeSheet={type:"adminMemberEditor",userId,kind};
@@ -1027,6 +1059,7 @@ function openFormDetail(i){activeSheet={type:"formDetail",i};const f=FORMS[i],d=
 
 document.addEventListener("click",e=>{
   if(e.target.id==="veil")return closeSheet();
+  const memberCard=e.target.closest("[data-admin-open-member]");if(memberCard&&!e.target.closest("button")){openAdminRegistrationDetails(memberCard.dataset.adminOpenMember);return;}
   const t=e.target.closest("button");if(!t)return;
   const d=t.dataset;
   if(t.id==="close")return closeSheet();
@@ -1037,6 +1070,7 @@ document.addEventListener("click",e=>{
    if(d.attendanceAdd!==undefined){openAttendanceAddForm();return}
    if(d.attendanceSave!==undefined){saveAttendanceRecords();return}
    if(d.adminBack){adminPanelOpen=false;S.tab="profile";render();recordAppStep();return}
+   if(d.adminDownloadRegistration!==undefined){printAdminRegistrationDetails(d.adminDownloadRegistration);return}
    if(d.adminReviewUser){reviewMembership(d.adminReviewUser,d.adminApproved==="true");return}
    if(d.adminEditBelt){openAdminMemberEditor(d.adminEditBelt,"belt");return}
    if(d.adminEditFees){openAdminMemberEditor(d.adminEditFees,"fees");return}
