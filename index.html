@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
-  --bg:#eaf8f8; --card:#ffffff; --ink:#123b45; --mute:#66858b; --line:#cfe5e7;
+  --bg:#e1e6e7; --card:#f5f7f7; --ink:#1a353b; --mute:#647b80; --line:#c9d3d5;
   --navy:#105568; --navy2:#176f80; --red:#168b9b; --red2:#116b7a; --blue:#55c2cb; --gold:#e5ad32; --silver:#a9bfc2; --bronze:#b98255; --green:#278d68;
   --belt:#fff; --hi:inset 0 1px 0 rgba(255,255,255,.9);
   --sh1:0 1px 2px rgba(12,23,54,.08),0 8px 18px -8px rgba(12,23,54,.22);
@@ -23,7 +23,7 @@
 ::selection{background:var(--red);color:#fff}
 ::-webkit-scrollbar{width:10px;height:8px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
 body{font-family:"Vazirmatn",Tahoma,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;min-height:100vh;padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));
-  background-image:radial-gradient(circle,rgba(12,23,54,.09) 1px,transparent 1.5px);background-size:22px 22px}
+  background-image:radial-gradient(circle,rgba(12,23,54,.055) 1px,transparent 1.5px);background-size:22px 22px}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -331,7 +331,7 @@ body.auth-loading .auth-shell{display:none}
 .auth-loader-mark{position:relative;width:116px;height:116px;display:grid;place-items:center;margin-bottom:24px}
 .auth-loader-mark:before,.auth-loader-mark:after{content:"";position:absolute;inset:0;border:2px solid rgba(113,151,255,.25);border-radius:50%;animation:authOrbit 2.8s linear infinite}
 .auth-loader-mark:after{inset:11px;border-color:rgba(225,29,56,.6);border-left-color:transparent;animation-direction:reverse;animation-duration:1.8s}
-.auth-loader-mark span{font-size:48px;filter:drop-shadow(0 8px 18px rgba(36,80,214,.55));animation:authFloat 1.8s ease-in-out infinite}
+.auth-loader-mark svg{width:88px;height:88px;filter:drop-shadow(0 8px 18px rgba(36,80,214,.3));animation:authFloat 1.8s ease-in-out infinite}
 .auth-loading-kicker{font-size:11px;letter-spacing:3px;color:#8da9ed;font-weight:900}
 .auth-loading-view h2{font-size:23px;margin:9px 0 6px;color:#fff}
 .auth-loading-view p{font-size:13px;color:#aab8d5}
@@ -356,6 +356,35 @@ body.auth-processing .auth-progress{display:flex}
 .auth-progress i{height:4px;flex:1;border-radius:8px;background:linear-gradient(90deg,#e11d38,#fff,#315de0);background-size:220% 100%;animation:authProgressFlow 1.2s linear infinite}
 @keyframes authProgressFlow{to{background-position:220% 0}}
 .auth-dan{display:none}.auth-dan.show{display:flex}.auth-logout{margin-top:18px}
+.auth-rules-btn{width:100%;margin-top:12px;padding:11px 12px;border:1px solid rgba(173,197,239,.28);border-radius:12px;background:rgba(255,255,255,.07);color:#dce7ff;font:inherit;font-size:13px;font-weight:900}
+.auth-rules-btn:hover{background:rgba(255,255,255,.12)}
+#registrationModal{position:fixed;inset:0;z-index:500;display:grid;place-items:center;padding:18px;background:rgba(5,12,24,.72);backdrop-filter:blur(7px)}
+#registrationModal[hidden]{display:none!important}
+.registration-dialog{width:min(760px,94vw);height:min(78vh,760px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.25);border-radius:22px;background:#e6ebec;box-shadow:0 28px 80px rgba(0,0,0,.5)}
+.registration-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:linear-gradient(120deg,#102c39,#176879);color:#fff}
+.registration-dialog-head b{font-size:14px}
+.registration-dialog-head button{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.13);color:#fff;font-size:22px}
+.registration-dialog iframe{display:block;width:100%;height:100%;flex:1;border:0;background:#ededed}
+@media(max-width:560px){#registrationModal{padding:9px}.registration-dialog{width:96vw;height:82vh;border-radius:17px}.registration-dialog-head{padding:9px 12px}}
+.admin-switch button{min-width:0}
+.attendance-tools{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.attendance-tools label{display:grid;gap:6px;color:var(--mute);font-size:12px;font-weight:900}
+.attendance-tools input,.attendance-tools select{width:100%;min-width:0;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit}
+.attendance-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:12px 0}
+.attendance-toolbar button{padding:10px 14px;border-radius:11px;background:var(--navy);color:#fff;font-size:12px;font-weight:900}
+.attendance-toolbar button[data-attendance-save]{background:var(--green)}
+.attendance-toolbar button:disabled{opacity:.45;cursor:not-allowed}
+.attendance-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px;margin:8px 0;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.attendance-row .person-info{min-width:0;display:grid;gap:3px}
+.attendance-row .person-info b{font-size:13px;overflow-wrap:anywhere}
+.attendance-row .person-info small{font-size:10px;color:var(--mute)}
+.attendance-options{display:flex;gap:6px;flex:none}
+.attendance-option{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:58px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--mute);font-size:11px;font-weight:900;cursor:pointer}
+.attendance-option input{position:absolute;opacity:0;pointer-events:none}
+.attendance-option:has(input:checked){background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:var(--sh1)}
+.attendance-option.absent:has(input:checked){background:#a52b39;border-color:#a52b39}
+.attendance-note{font-size:11px;color:var(--mute);margin:8px 0}
+@media(max-width:430px){.attendance-tools{grid-template-columns:1fr}.attendance-row{align-items:flex-start;flex-direction:column}.attendance-options{width:100%}.attendance-option{flex:1}}
 .private-profile{padding:18px;margin:16px 0;background:var(--surface);border:1px solid var(--line);border-radius:18px}.private-title{font-weight:950;margin-bottom:14px}
 .private-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.private-grid>div{padding:12px;border-radius:12px;background:var(--bg);display:flex;flex-direction:column;gap:6px;min-width:0}
 .private-grid small{font-size:11px;color:var(--mute)}.private-grid b{font-size:14px;overflow-wrap:anywhere}
@@ -364,7 +393,7 @@ body.auth-processing .auth-progress{display:flex}
 .admin-menu button,.admin-back{padding:13px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--ink);font-weight:900}
 .admin-menu button[data-admin-panel]{background:linear-gradient(120deg,#172e62,#244fc8);color:#fff;border:0}
 .profile-choice{display:grid;gap:12px;padding:8px 0}.profile-choice button{padding:16px;border:1px solid var(--line);border-radius:15px;background:var(--surface);font-weight:950;text-align:right}.profile-choice button[data-profile-choice="admin"]{background:linear-gradient(120deg,#172e62,#244fc8);color:#fff;border:0}.profile-choice small{display:block;font-size:12px;font-weight:600;opacity:.75;margin-top:3px}
-.admin-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.admin-switch button{padding:12px 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-weight:900;color:var(--mute)}.admin-switch button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
+.admin-switch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.admin-switch button{padding:12px 8px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-weight:900;color:var(--mute)}.admin-switch button[aria-pressed="true"]{background:var(--navy);color:#fff;border-color:var(--navy)}
 .admin-panel{margin:14px 0}.admin-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0}
 .admin-panel-tools{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0}
 .admin-panel-tools input,.admin-panel-tools select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit}
@@ -377,7 +406,7 @@ body.auth-processing .auth-progress{display:flex}
 .admin-person-tools{display:flex;align-items:center;gap:7px;flex:none}.admin-shortcut{width:42px;height:42px;display:grid;place-items:center;border:1px solid var(--line);border-radius:11px;background:var(--bg);color:var(--ink);font-weight:950;box-shadow:var(--sh1)}.admin-shortcut svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.admin-shortcut.money{font-size:20px;color:var(--green)}.admin-shortcut:hover{border-color:var(--red);background:var(--soft)}
 .admin-edit-form{display:grid;gap:13px}.admin-edit-form label{display:grid;gap:7px;color:var(--mute);font-size:12px;font-weight:900}.admin-edit-form input,.admin-edit-form select,.admin-edit-form textarea{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit}.admin-edit-form textarea{resize:vertical;min-height:88px}.admin-edit-form button{padding:13px;border-radius:12px;background:var(--red);color:#fff;font-weight:950}.admin-fee-list{display:grid;gap:7px;margin:12px 0}.admin-fee-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface);font-size:12px}.admin-fee-row button{padding:6px 9px;border-radius:8px;background:rgba(225,29,56,.1);color:var(--red);font-weight:900}
 @media(max-width:430px){.admin-person{flex-direction:row;align-items:center}.admin-person-tools{gap:5px}.admin-shortcut{width:39px;height:39px}.admin-actions{width:auto}.admin-actions button{flex:initial}}
-@media(max-width:430px){.auth-shell{padding:21px 17px;border-radius:23px}.auth-fields{grid-template-columns:1fr}.auth-field.full{grid-column:auto}.auth-top h1{font-size:24px}}
+@media(max-width:430px){.auth-shell{padding:21px 17px;border-radius:23px}.auth-fields{grid-template-columns:1fr}.auth-field.full{grid-column:auto}.auth-top h1{font-size:24px}.admin-switch button{font-size:11px;padding:10px 4px}}
 @media(prefers-reduced-motion:no-preference){.auth-shell{animation:authRise .55s cubic-bezier(.2,.8,.2,1) both}@keyframes authRise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}}
 
 /* Admin shared-content tools */
@@ -423,7 +452,7 @@ header::after{background:linear-gradient(90deg,#55c2cb,#d9f3f2,#168b9b)}
 </head>
 <body class="auth-loading">
 <div id="authGate" aria-label="ورود به باشگاه">
-<div class="auth-loading-view" role="status" aria-live="polite"><div class="auth-loader-mark"><span>🥋</span></div><div class="auth-loading-kicker">IRAN ZAMIN · DOJANG ACCESS</div><h2>دروازه باشگاه در حال باز شدن است</h2><p>در حال بررسی نشان عضویت و آماده‌سازی میدان تمرین…</p><div class="auth-loader-track"><i></i></div></div>
+<div class="auth-loading-view" role="status" aria-live="polite"><div class="auth-loader-mark"><svg viewBox="0 0 120 120" role="img" aria-label="لباس تکواندو"><path d="M37 18 17 28 7 57l17 8 10-19-2 52h62l-2-52 10 19 17-8-10-29-20-10-14 8H51z" fill="#f8fafc" stroke="#9eafc2" stroke-width="2.5" stroke-linejoin="round"/><path d="m43 19 17 27 17-27-10-5H53z" fill="#142b43"/><path d="m60 46-9 13 9 8 9-8z" fill="#fff" stroke="#9eafc2" stroke-width="1.5"/><path d="M22 64h76v8H22z" fill="#142b43"/><path d="m53 64 7 8 7-8-2 16H55z" fill="#1e4662"/><path d="M33 97h54" stroke="#9eafc2" stroke-width="2" stroke-linecap="round"/></svg></div><div class="auth-loading-kicker">IRAN ZAMIN · DOJANG ACCESS</div><h2>دروازه باشگاه در حال باز شدن است</h2><p>در حال بررسی عضویت و آماده‌سازی میدان تمرین…</p><div class="auth-loader-track"><i></i></div></div>
 <section class="auth-shell">
 <div class="auth-top"><div class="auth-emblem">🥋</div><div class="auth-kicker">IRAN ZAMIN · DOJANG ACCESS</div><h1>ورود به میدان</h1><p>پروفایل هنرجویی خودت را بساز و وارد باشگاه شو</p></div>
 <div class="auth-switch"><button type="button" id="authLoginTab" class="active">ورود</button><button type="button" id="authSignupTab">ساخت حساب</button></div>
@@ -433,9 +462,13 @@ header::after{background:linear-gradient(90deg,#55c2cb,#d9f3f2,#168b9b)}
 <div class="auth-field full auth-login" hidden><label for="authLoginPassword">رمز عبور</label><input id="authLoginPassword" type="password" autocomplete="current-password" minlength="8" placeholder="رمز عبور حساب" required disabled></div>
 <div class="auth-field auth-signup"><label for="authDisplay">نام نمایشی</label><input id="authDisplay" maxlength="40" placeholder="مثلاً گردو"></div>
 <div class="auth-field auth-signup"><label for="authFamilyName">نام خانوادگی</label><input id="authFamilyName" maxlength="60" autocomplete="family-name" placeholder="مثلاً پوست گردو"></div>
-<div class="auth-field auth-signup"><label for="authClub">نام باشگاه</label><input id="authClub" maxlength="60" placeholder="مثلاً باشگاه گردو"></div>
-</div><button class="auth-submit" id="authSubmit" type="submit">ورود به باشگاه</button><div class="auth-progress" role="status"><span>در حال ورود به میدان</span><i></i></div><div class="auth-error" id="authError" role="alert"></div></form>
+<div class="auth-field auth-signup"><label for="authClub">نام باشگاه</label><select id="authClub" required><option value="">انتخاب باشگاه</option><option value="باشگاه سیدالشهدا">باشگاه سیدالشهدا</option><option value="ایلیا">ایلیا</option></select></div>
+</div><button type="button" class="auth-signup auth-rules-btn" id="registrationOpen">مشاهده فرم ثبت‌نام و آیین‌نامه</button><button class="auth-submit" id="authSubmit" type="submit">ورود به باشگاه</button><div class="auth-progress" role="status"><span>در حال ورود به میدان</span><i></i></div><div class="auth-error" id="authError" role="alert"></div></form>
 <div class="auth-bottom">اطلاعات حساب و رمز عبور در سامانه احراز هویت ذخیره می‌شود.</div>
+</section></div>
+<div id="registrationModal" hidden><section class="registration-dialog" role="dialog" aria-modal="true" aria-labelledby="registrationTitle">
+ <div class="registration-dialog-head"><b id="registrationTitle">فرم ثبت‌نام و آیین‌نامه باشگاه</b><button type="button" id="registrationClose" aria-label="بستن فرم">×</button></div>
+ <iframe id="registrationFrame" title="فرم کامل ثبت‌نام تکواندو" loading="lazy"></iframe>
 </section></div>
 <header><div class="wrap bar">
   <button class="me" id="meBtn" aria-label="پروفایل من" title="پروفایل من"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 21a7.5 7.5 0 0 1 15 0"/></svg></button>
@@ -460,11 +493,23 @@ const SUPABASE_URL="https://uycpkpmcvdqlpjyjzyvp.supabase.co";
 const SUPABASE_KEY="sb_publishable_Z5hSxbV3W8xQExhGHqaNSQ_HUTD_c1b";
 let authClient=null;
 let PRIVATE_PROFILE=null,authMode="login",authBusy=false,IS_ADMIN=false,ADMIN_MEMBERS=[],ADMIN_REQUESTS=[],adminPanelOpen=false,adminPanelSection="members",adminQuery="",adminClub="",realtimeContentChannel=null,adminMemberDraftFees=[],adminMemberDraftMedals=[];
+let registrationReturnFocus=null;
+let attendanceClub="باشگاه سیدالشهدا",attendanceDate=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),attendanceRoster=[],attendanceMarks=Object.create(null),attendanceLoadToken=0,attendanceSaveBusy=false;
 const authEmail=username=>String(username||"").trim().toLowerCase()+"@members.iranzamin.com";
+function openRegistrationModal(){
+ registrationReturnFocus=document.activeElement;
+ const modal=$("#registrationModal"),frame=$("#registrationFrame");
+ if(!frame.getAttribute("src"))frame.setAttribute("src","registration-form.html");
+ modal.hidden=false;$("#registrationClose").focus();
+}
+function closeRegistrationModal(){
+ const modal=$("#registrationModal");if(!modal||modal.hidden)return;
+ modal.hidden=true;if(registrationReturnFocus?.isConnected)registrationReturnFocus.focus();
+}
 function authModeSet(mode){
  authMode=mode;$("#authLoginTab").classList.toggle("active",mode==="login");$("#authSignupTab").classList.toggle("active",mode==="signup");
  document.querySelectorAll(".auth-signup").forEach(el=>el.hidden=mode!=="signup");document.querySelectorAll(".auth-login").forEach(el=>el.hidden=mode!=="login");
- $("#authPassword").disabled=mode!=="signup";$("#authPassword").required=mode==="signup";$("#authLoginPassword").disabled=mode!=="login";$("#authLoginPassword").required=mode==="login";
+ $("#authPassword").disabled=mode!=="signup";$("#authPassword").required=mode==="signup";$("#authClub").required=mode==="signup";$("#authLoginPassword").disabled=mode!=="login";$("#authLoginPassword").required=mode==="login";
  $("#authSubmit").textContent=mode==="signup"?"ساخت حساب و ورود":"ورود به باشگاه";$("#authError").textContent="";
 }
 function showAuth(message=""){document.body.classList.remove("auth-loading","auth-processing");document.body.classList.add("auth-locked");authModeSet(authMode);$("#authError").textContent=message}
@@ -497,6 +542,10 @@ async function initAuth(){
  if(!window.supabase?.createClient){showAuth("اتصال سامانه ورود برقرار نشد. صفحه را دوباره بارگذاری کنید.");return}
  showAuthLoading();
  authClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ $("#registrationOpen").addEventListener("click",openRegistrationModal);
+ $("#registrationClose").addEventListener("click",closeRegistrationModal);
+ $("#registrationModal").addEventListener("click",e=>{if(e.target.id==="registrationModal")closeRegistrationModal()});
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#registrationModal").hidden)closeRegistrationModal()});
  $("#authLoginTab").addEventListener("click",()=>authModeSet("login"));$("#authSignupTab").addEventListener("click",()=>authModeSet("signup"));
  $("#authForm").addEventListener("submit",submitAuth);authModeSet("login");
  try{
@@ -514,7 +563,7 @@ async function submitAuth(e){
   let user;
   if(authMode==="signup"){
    const displayName=$("#authDisplay").value.trim(),familyName=$("#authFamilyName").value.trim(),clubName=$("#authClub").value.trim();
-   if(displayName.length<2||familyName.length<2||clubName.length<2)throw new Error("نام نمایشی، نام خانوادگی و نام باشگاه را کامل وارد کنید.");
+   if(displayName.length<2||familyName.length<2||!["باشگاه سیدالشهدا","ایلیا"].includes(clubName))throw new Error("نام نمایشی، نام خانوادگی و یکی از دو باشگاه را انتخاب کنید.");
    const {data:available,error:availabilityError}=await authClient.rpc("is_username_available",{p_username:username});if(availabilityError)throw new Error("بررسی نام کاربری انجام نشد؛ دوباره تلاش کنید.");if(!available)throw new Error("این نام کاربری قبلاً در باشگاه ثبت شده؛ یک نام کاربری دیگر انتخاب کن.");
    const {data,error}=await authClient.auth.signUp({email:authEmail(username),password,options:{data:{username,display_name:displayName,family_name:familyName,club_name:clubName}}});if(error)throw error;
    if(data.session)await authClient.auth.signOut();
@@ -667,11 +716,83 @@ function renderAdminMembers(){
  const target=$("#adminMembersList");if(!target)return;
  target.innerHTML=list.length?list.map(x=>`<div class="admin-person"><div class="person-info"><b>${esc(x.display_name)}</b><small>${esc(x.family_name||"نام خانوادگی ثبت نشده")} · ${esc(x.club_name||"باشگاه ثبت نشده")} · ${esc(belt(x.belt_id||"white").n)}</small></div><div class="admin-person-tools"><button type="button" class="admin-shortcut" title="ویرایش کمربند" aria-label="ویرایش کمربند ${esc(x.display_name)}" data-admin-edit-belt="${x.user_id}"><svg viewBox="0 0 24 24"><path d="M3 9h18v6H3zM8 9v6m8-6v6"/></svg></button><button type="button" class="admin-shortcut money" title="مدیریت شهریه" aria-label="مدیریت شهریه ${esc(x.display_name)}" data-admin-edit-fees="${x.user_id}">$</button><button type="button" class="admin-shortcut" title="ثبت مدال" aria-label="ثبت مدال ${esc(x.display_name)}" data-admin-edit-medals="${x.user_id}">🏅</button></div></div>`).join(""):emptyBox("هنرجویی پیدا نشد","فیلتر یا عبارت جستجو را تغییر دهید.");
 }
+function attendancePanelHTML(){
+ return `<div class="admin-section-title"><span>ثبت حضور و غیاب</span><small>ثبت ماندگار سوابق</small></div>
+ <div class="attendance-tools">
+  <label>انتخاب باشگاه<select id="attendanceClub"><option value="باشگاه سیدالشهدا" ${attendanceClub==="باشگاه سیدالشهدا"?"selected":""}>باشگاه سیدالشهدا</option><option value="ایلیا" ${attendanceClub==="ایلیا"?"selected":""}>ایلیا</option></select></label>
+  <label>تاریخ جلسه<input id="attendanceDate" type="date" value="${esc(attendanceDate)}"></label>
+ </div>
+ <div class="attendance-toolbar"><span id="attendanceCount" class="attendance-note">در حال دریافت فهرست…</span><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-attendance-add="1">＋ افزودن هنرجو</button><button type="button" data-attendance-save="1" disabled>ذخیره حضور و غیاب</button></div></div>
+ <div id="attendanceRows"><div class="admin-empty">در حال دریافت اسامی…</div></div><p class="attendance-note" id="attendanceStatus">وضعیت هر هنرجو را مشخص کنید و سپس ذخیره را بزنید.</p>`;
+}
+function renderAttendanceRows(){
+ const target=$("#attendanceRows");if(!target)return;
+ if(!attendanceRoster.length){target.innerHTML=emptyBox("هنرجویی در این باشگاه ثبت نشده","با دکمه افزودن هنرجو، نام افراد را وارد کنید؛ نام‌های افزوده‌شده برای همیشه در فهرست می‌مانند.");updateAttendanceSummary();return;}
+ target.innerHTML=attendanceRoster.map(x=>`<div class="attendance-row"><div class="person-info"><b>${esc(x.name)}</b><small>${x.kind==="account"?"عضو ثبت‌نام‌شده":"هنرجوی افزوده‌شده"}</small></div><div class="attendance-options"><label class="attendance-option"><input type="radio" name="att_${esc(x.key)}" data-attendance-key="${esc(x.key)}" data-attendance-mark="present" value="present" ${attendanceMarks[x.key]==="present"?"checked":""}><span>حاضر</span></label><label class="attendance-option absent"><input type="radio" name="att_${esc(x.key)}" data-attendance-key="${esc(x.key)}" data-attendance-mark="absent" value="absent" ${attendanceMarks[x.key]==="absent"?"checked":""}><span>غایب</span></label></div></div>`).join("");
+ updateAttendanceSummary();
+}
+function updateAttendanceSummary(){
+ const count=$("#attendanceCount"),save=$("#attendanceRows")?.parentElement?.querySelector("[data-attendance-save]");
+ const marked=attendanceRoster.filter(x=>attendanceMarks[x.key]==="present"||attendanceMarks[x.key]==="absent").length;
+ if(count)count.textContent=fa(marked)+" از "+fa(attendanceRoster.length)+" نفر تعیین وضعیت شده‌اند";
+ if(save)save.disabled=!attendanceRoster.length||marked!==attendanceRoster.length||attendanceSaveBusy;
+}
+async function loadAdminAttendance(){
+ if(!IS_ADMIN||!$("#attendanceRows"))return;
+ const token=++attendanceLoadToken,club=attendanceClub,date=attendanceDate;
+ const status=$("#attendanceStatus");if(status)status.textContent="در حال دریافت فهرست و سوابق…";
+ try{
+  const [manual,records]=await Promise.all([
+   authClient.from("attendance_students").select("id,full_name,club_name").eq("club_name",club).order("full_name",{ascending:true}),
+   authClient.from("attendance_records").select("student_key,status").eq("club_name",club).eq("attendance_date",date)
+  ]);
+  if(manual.error)throw manual.error;if(records.error)throw records.error;if(token!==attendanceLoadToken)return;
+  attendanceRoster=[
+   ...ADMIN_MEMBERS.filter(x=>x.club_name===club).map(x=>({key:"user:"+x.user_id,name:x.display_name,kind:"account"})),
+   ...(manual.data||[]).map(x=>({key:"manual:"+x.id,name:x.full_name,kind:"manual"}))
+  ];
+  attendanceMarks=Object.create(null);(records.data||[]).forEach(x=>{attendanceMarks[x.student_key]=x.status});
+  renderAttendanceRows();if(status)status.textContent="سوابق این تاریخ بارگذاری شد. وضعیت افراد را بررسی و ذخیره کنید.";
+ }catch(error){if(token!==attendanceLoadToken)return;if(status)status.textContent="دریافت اطلاعات انجام نشد؛ اتصال و دسترسی ادمین را بررسی کنید.";toast(error.message||"دریافت حضور و غیاب انجام نشد")}
+}
+function openAttendanceAddForm(){
+ if(!IS_ADMIN)return toast("دسترسی ندارید");
+ activeSheet={type:"attendanceAdd"};
+ $("#sheet").innerHTML=`<div class="sh"><h2 id="sheetTitle">افزودن هنرجو · ${esc(attendanceClub)}</h2><button class="x" id="close" aria-label="بستن">${I("x")}</button></div><form id="attendanceAddForm" class="admin-edit-form"><label>نام و نام خانوادگی هنرجو<input id="attendanceNewName" maxlength="100" autocomplete="off" placeholder="نام کامل هنرجو" required></label><small class="attendance-note">این نام در فهرست دائمی باشگاه ${esc(attendanceClub)} ذخیره می‌شود.</small><button type="submit">ذخیره هنرجو</button></form>`;
+ if(!$("#veil").classList.contains("on")){showVeil();recordAppStep();}
+}
+async function saveAttendanceStudent(form){
+ if(!IS_ADMIN)return toast("دسترسی ندارید");
+ const fullName=$("#attendanceNewName").value.trim();if(fullName.length<2)return toast("نام کامل را وارد کنید.");
+ if(attendanceRoster.some(x=>x.name.trim().toLocaleLowerCase("fa")===fullName.toLocaleLowerCase("fa")))return toast("این نام در فهرست همین باشگاه وجود دارد.");
+ try{
+  const {data,error:userError}=await authClient.auth.getUser();if(userError||!data.user)throw new Error("نشست ادمین معتبر نیست.");
+  const {error}=await authClient.from("attendance_students").insert({full_name:fullName,club_name:attendanceClub,created_by:data.user.id});
+  if(error){if(error.code==="23505")throw new Error("این هنرجو قبلاً به فهرست اضافه شده است.");throw error;}
+  toast("هنرجو به فهرست دائمی اضافه شد");closeSheet();await loadAdminAttendance();
+ }catch(error){toast(error.message||"ذخیره هنرجو انجام نشد")}
+}
+async function saveAttendanceRecords(){
+ if(!IS_ADMIN||attendanceSaveBusy)return;
+ const missing=attendanceRoster.find(x=>!["present","absent"].includes(attendanceMarks[x.key]));
+ if(missing)return toast("وضعیت «"+missing.name+"» را مشخص کنید.");
+ if(!attendanceRoster.length)return toast("فهرست هنرجویان خالی است.");
+ attendanceSaveBusy=true;updateAttendanceSummary();
+ try{
+  const {data,error:userError}=await authClient.auth.getUser();if(userError||!data.user)throw new Error("نشست ادمین معتبر نیست.");
+  const now=new Date().toISOString();
+  const payload=attendanceRoster.map(x=>({club_name:attendanceClub,attendance_date:attendanceDate,student_key:x.key,student_name:x.name,status:attendanceMarks[x.key],created_by:data.user.id,updated_at:now}));
+  const {error}=await authClient.from("attendance_records").upsert(payload,{onConflict:"club_name,attendance_date,student_key"});if(error)throw error;
+  toast("حضور و غیاب ذخیره شد");const status=$("#attendanceStatus");if(status)status.textContent="سوابق حضور و غیاب این جلسه با موفقیت ذخیره شد.";
+ }catch(error){toast(error.message||"ذخیره حضور و غیاب انجام نشد")}
+ finally{attendanceSaveBusy=false;updateAttendanceSummary()}
+}
 function adminPanelHTML(){
  const clubs=[...new Set(ADMIN_MEMBERS.map(x=>x.club_name).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"fa"));
  const membersView=`<div class="admin-section-title"><span>همه هنرجویان</span><small id="adminMemberCount">${fa(ADMIN_MEMBERS.length)} هنرجو</small></div><div class="admin-panel-tools"><input id="adminSearch" type="search" placeholder="جستجوی نام، نام خانوادگی یا نام کاربری…" aria-label="جستجوی نام، نام خانوادگی یا نام کاربری هنرجو" value="${esc(adminQuery)}"><select id="adminClubFilter" aria-label="فیلتر باشگاه"><option value="">همه باشگاه‌ها</option>${clubs.map(x=>`<option value="${esc(x)}" ${adminClub===x?"selected":""}>${esc(x)}</option>`).join("")}</select></div><div id="adminMembersList"></div>`;
  const requestsView=`<div class="admin-section-title"><span>درخواست‌های عضویت</span><small>${fa(ADMIN_REQUESTS.length)} درخواست</small></div>${ADMIN_REQUESTS.length?ADMIN_REQUESTS.map(x=>`<div class="admin-person"><div class="person-info"><b>${esc(x.display_name)}</b><small>${esc(x.family_name||"")} · @${esc(x.username)} · ${esc(x.club_name)}</small></div><div class="admin-actions"><button class="approve" type="button" data-admin-review-user="${x.user_id}" data-admin-approved="true">تأیید</button><button class="reject" type="button" data-admin-review-user="${x.user_id}" data-admin-approved="false">رد</button></div></div>`).join(""):'<div class="admin-empty">درخواست عضویت در انتظار بررسی وجود ندارد.</div>'}`;
- return `<section class="admin-panel"><button type="button" class="admin-back" data-admin-back>← بازگشت به انتخاب پروفایل</button><div class="admin-panel-head"><div><h1>پنل ادمین</h1><p class="lead">مدیریت هنرجویان و درخواست‌های عضویت</p></div></div><div class="admin-switch"><button type="button" data-admin-section="members" aria-pressed="${adminPanelSection==="members"}">هنرجوها</button><button type="button" data-admin-section="requests" aria-pressed="${adminPanelSection==="requests"}">درخواست عضویت <span>(${fa(ADMIN_REQUESTS.length)})</span></button></div>${adminPanelSection==="members"?membersView:requestsView}</section>`;
+ const sectionView=adminPanelSection==="members"?membersView:adminPanelSection==="requests"?requestsView:attendancePanelHTML();
+ return `<section class="admin-panel"><button type="button" class="admin-back" data-admin-back>← بازگشت به انتخاب پروفایل</button><div class="admin-panel-head"><div><h1>پنل ادمین</h1><p class="lead">مدیریت هنرجویان، درخواست‌ها و حضور و غیاب</p></div></div><div class="admin-switch"><button type="button" data-admin-section="members" aria-pressed="${adminPanelSection==="members"}">هنرجوها</button><button type="button" data-admin-section="requests" aria-pressed="${adminPanelSection==="requests"}">درخواست‌ها <span>(${fa(ADMIN_REQUESTS.length)})</span></button><button type="button" data-admin-section="attendance" aria-pressed="${adminPanelSection==="attendance"}">حضور و غیاب</button></div>${sectionView}</section>`;
 }
 
 const contentTitles={notices:"اطلاعیه‌ها",moves:"حرکات",forms:"فرم‌ها",terms:"اصطلاحات",shop:"تجهیزات",challenges:"چالش‌های آموزشی"};
@@ -870,7 +991,7 @@ function countUp(){
 }
 function render(keep){
   chrome();const m=$("#view");
-  m.innerHTML=(S.tab==="profile"&&adminPanelOpen&&IS_ADMIN)?adminPanelHTML():views[S.tab]();if(!keep)window.scrollTo(0,0);countUp();const ticker=$("#noticeTicker");if(ticker){ticker.addEventListener("pointerdown",()=>ticker.classList.add("is-paused"));}
+  m.innerHTML=(S.tab==="profile"&&adminPanelOpen&&IS_ADMIN)?adminPanelHTML():views[S.tab]();if(adminPanelOpen&&IS_ADMIN&&adminPanelSection==="attendance")loadAdminAttendance();if(!keep)window.scrollTo(0,0);countUp();const ticker=$("#noticeTicker");if(ticker){ticker.addEventListener("pointerdown",()=>ticker.classList.add("is-paused"));}
   const q=$("#q");if(q){q.oninput=()=>{$("#list").innerHTML=shopHTML(q.value)};q.oninput()}
   const fq=$("#formQ");if(fq){fq.oninput=()=>{$("#formGrid").innerHTML=formCards(FORMS,fq.value)};fq.oninput()}
   const c=$("#club");if(c)c.oninput=()=>{S.club=c.value;save()};
@@ -913,6 +1034,8 @@ document.addEventListener("click",e=>{
    if(d.profileChoice==="account"){closeProfileChooser();S.tab="profile";adminPanelOpen=false;save();render();recordAppStep();return}
    if(d.profileChoice==="admin"){closeProfileChooser();openAdminPanel();return}
    if(d.adminSection){adminPanelSection=d.adminSection;render(1);recordAppStep();if(adminPanelSection==="members")renderAdminMembers();return}
+   if(d.attendanceAdd!==undefined){openAttendanceAddForm();return}
+   if(d.attendanceSave!==undefined){saveAttendanceRecords();return}
    if(d.adminBack){adminPanelOpen=false;S.tab="profile";render();recordAppStep();return}
    if(d.adminReviewUser){reviewMembership(d.adminReviewUser,d.adminApproved==="true");return}
    if(d.adminEditBelt){openAdminMemberEditor(d.adminEditBelt,"belt");return}
@@ -959,9 +1082,14 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#profilePopover"
 document.addEventListener("pointerup",()=>$("#noticeTicker")?.classList.remove("is-paused"));
 document.addEventListener("pointercancel",()=>$("#noticeTicker")?.classList.remove("is-paused"));
 document.addEventListener("keydown",e=>{if($("#veil").classList.contains("on")&&e.key==="Escape"){e.preventDefault();closeSheet();return;}if($("#veil").classList.contains("on")&&e.key==="Tab"){const f=[...$("#sheet").querySelectorAll("button:not([disabled]),input:not([disabled]),a[href]")];if(!f.length){e.preventDefault();$("#sheet").focus();return;}const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}const tab=e.target.closest("#tabs [role=tab]");if(tab&&["ArrowLeft","ArrowRight","Home","End"].includes(e.key)){e.preventDefault();const all=[...$("#tabs").querySelectorAll("[role=tab]")],i=all.indexOf(tab);const next=e.key==="Home"?0:e.key==="End"?all.length-1:e.key==="ArrowLeft"?(i+1)%all.length:(i-1+all.length)%all.length;all[next].click();$("#tab-"+TABS[next][0]).focus()}});
-document.addEventListener("submit",e=>{const adminForm=e.target.closest("#adminMemberEditForm");if(adminForm){e.preventDefault();saveAdminMemberEdit(adminForm);return}const form=e.target.closest("#contentEditForm");if(!form)return;e.preventDefault();saveContentItem(form.dataset.contentKey,form.dataset.contentBelt||"white",form.dataset.contentIndex===""||+form.dataset.contentIndex<0?null:+form.dataset.contentIndex)});
+document.addEventListener("submit",e=>{const attendanceForm=e.target.closest("#attendanceAddForm");if(attendanceForm){e.preventDefault();saveAttendanceStudent(attendanceForm);return}const adminForm=e.target.closest("#adminMemberEditForm");if(adminForm){e.preventDefault();saveAdminMemberEdit(adminForm);return}const form=e.target.closest("#contentEditForm");if(!form)return;e.preventDefault();saveContentItem(form.dataset.contentKey,form.dataset.contentBelt||"white",form.dataset.contentIndex===""||+form.dataset.contentIndex<0?null:+form.dataset.contentIndex)});
 document.addEventListener("input",e=>{if(e.target.id==="adminSearch"){adminQuery=e.target.value;renderAdminMembers()}});
-document.addEventListener("change",e=>{const i=e.target.dataset.moveDone;if(i===undefined)return;const n=+i;S.completedMoves=S.completedMoves||[];if(e.target.checked){if(!S.completedMoves.includes(n))S.completedMoves.push(n)}else S.completedMoves=S.completedMoves.filter(x=>x!==n);save();toast(e.target.checked?"انجام حرکت ثبت شد":"ثبت انجام حرکت برداشته شد")});
+document.addEventListener("change",e=>{
+ if(e.target.id==="attendanceClub"){attendanceClub=e.target.value;attendanceMarks=Object.create(null);loadAdminAttendance();return}
+ if(e.target.id==="attendanceDate"){attendanceDate=e.target.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(attendanceDate))return;attendanceMarks=Object.create(null);loadAdminAttendance();return}
+ if(e.target.dataset.attendanceMark){attendanceMarks[e.target.dataset.attendanceKey]=e.target.dataset.attendanceMark;updateAttendanceSummary();return}
+ const i=e.target.dataset.moveDone;if(i===undefined)return;const n=+i;S.completedMoves=S.completedMoves||[];if(e.target.checked){if(!S.completedMoves.includes(n))S.completedMoves.push(n)}else S.completedMoves=S.completedMoves.filter(x=>x!==n);save();toast(e.target.checked?"انجام حرکت ثبت شد":"ثبت انجام حرکت برداشته شد")
+});
 
 /* نوار پیشرفت اسکرول و کوچک‌شدن هدر؛ به‌روزرسانی حداکثر یک‌بار در هر فریم */
 let scrollFrame=0;
