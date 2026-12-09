@@ -12,9 +12,9 @@
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
-  --bg:#e1e6e7; --card:#e5e9ea; --ink:#1a353b; --mute:#647b80; --line:#c9d3d5;
+  --bg:#d5dcde; --card:#dce2e3; --ink:#1a353b; --mute:#647b80; --line:#c1ccce;
   --navy:#105568; --navy2:#176f80; --red:#168b9b; --red2:#116b7a; --blue:#55c2cb; --gold:#e5ad32; --silver:#a9bfc2; --bronze:#b98255; --green:#278d68;
-  --belt:#fff; --hi:inset 0 1px 0 rgba(255,255,255,.9);
+  --belt:#fff; --hi:inset 0 1px 0 rgba(255,255,255,.48);
   --sh1:0 1px 2px rgba(12,23,54,.08),0 8px 18px -8px rgba(12,23,54,.22);
   --sh2:0 3px 6px rgba(12,23,54,.1),0 24px 40px -14px rgba(12,23,54,.42);
   --noise:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -23,7 +23,7 @@
 ::selection{background:var(--red);color:#fff}
 ::-webkit-scrollbar{width:10px;height:8px}::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
 body{font-family:"Vazirmatn",Tahoma,"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;min-height:100vh;padding-bottom:calc(112px + env(safe-area-inset-bottom,0px));
-  background-image:radial-gradient(circle,rgba(12,23,54,.055) 1px,transparent 1.5px);background-size:22px 22px}
+  background-image:radial-gradient(circle,rgba(12,23,54,.035) 1px,transparent 1.5px);background-size:22px 22px}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -354,7 +354,7 @@ body.auth-processing .auth-progress{display:flex}
 .auth-rules-btn:hover{background:rgba(255,255,255,.12)}
 #registrationModal{position:fixed;inset:0;z-index:500;display:grid;place-items:center;padding:18px;background:rgba(5,12,24,.72);backdrop-filter:blur(7px)}
 #registrationModal[hidden]{display:none!important}
-.registration-dialog{width:min(760px,94vw);height:min(78vh,760px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.25);border-radius:22px;background:#e6ebec;box-shadow:0 28px 80px rgba(0,0,0,.5)}
+.registration-dialog{width:min(760px,94vw);height:min(78vh,760px);display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.25);border-radius:22px;background:#dce2e3;box-shadow:0 28px 80px rgba(0,0,0,.5)}
 .registration-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:linear-gradient(120deg,#102c39,#176879);color:#fff}
 .registration-dialog-head b{font-size:14px}
 .registration-dialog-head button{width:34px;height:34px;border-radius:10px;background:rgba(255,255,255,.13);color:#fff;font-size:22px}
@@ -444,25 +444,25 @@ header::after{background:linear-gradient(90deg,#55c2cb,#d9f3f2,#168b9b)}
 
 
 /* ---------- refined light authentication ---------- */
-#authGate{
-  background:#e6e9eb!important;
+ #authGate{
+  background:#d9dfe1!important;
   color:#17232d!important;
-  background-image:linear-gradient(145deg,#fff 0%,#f7f9fa 100%)!important;
+  background-image:linear-gradient(145deg,#dfe4e5 0%,#d6dddf 100%)!important;
 }
 .auth-loading-view{
   min-height:0!important;
   width:min(100%,420px)!important;
   padding:42px 28px!important;
-  border:1px solid #e1e6e9!important;
+  border:1px solid #cbd4d7!important;
   border-radius:24px!important;
-  background:#fff!important;
-  box-shadow:0 18px 55px rgba(20,35,48,.09)!important;
+  background:#dce2e3!important;
+  box-shadow:0 18px 55px rgba(20,35,48,.12)!important;
 }
 .auth-loading-brand{
   width:82px;height:82px;margin:0 auto 22px;
   display:grid;place-items:center;
   border:1px solid #d5dde2;border-radius:22px;
-  background:#f3f5f6;color:#172d3c;
+  background:#d3dcdf;color:#172d3c;
 }
 .auth-loading-brand span{
   font-size:29px;font-weight:950;letter-spacing:-2px;
@@ -477,9 +477,9 @@ header::after{background:linear-gradient(90deg,#55c2cb,#d9f3f2,#168b9b)}
 }
 .auth-loading-view p{color:#697985!important;font-size:13px!important}
 .auth-shell{
-  border:1px solid #dce3e7!important;
+  border:1px solid #cbd4d7!important;
   border-radius:24px!important;
-  background:#fff!important;
+  background:#dce2e3!important;
   color:#17232d!important;
   box-shadow:0 20px 60px rgba(20,35,48,.10)!important;
 }
@@ -487,12 +487,12 @@ header::after{background:linear-gradient(90deg,#55c2cb,#d9f3f2,#168b9b)}
 .auth-top h1{color:#17232d!important}
 .auth-top p{color:#667681!important}
 .auth-emblem{
-  background:#edf1f3!important;
+  background:#d3dcdf!important;
   color:#172d3c!important;
   border:1px solid #dce3e7!important;
   font-size:25px!important;
 }
-.auth-switch{background:#edf1f3!important}
+.auth-switch{background:#d3dcdf!important}
 .auth-switch button{color:#536574!important}
 .auth-switch button.active{
   background:#172d3c!important;color:#fff!important;
@@ -500,14 +500,14 @@ header::after{background:linear-gradient(90deg,#55c2cb,#d9f3f2,#168b9b)}
 }
 .auth-field label{color:#344653!important}
 .auth-field input,.auth-field select{
-  border:1px solid #d7e0e5!important;
-  background:#e9edef!important;color:#17232d!important;
+  border:1px solid #c5d0d3!important;
+  background:#d5dcde!important;color:#17232d!important;
 }
 .auth-field input:focus,.auth-field select:focus{
   border-color:#536d7e!important;
   box-shadow:0 0 0 3px rgba(65,91,108,.12)!important;
 }
-.auth-field select option{background:#e6e9eb!important;color:#17232d!important}
+.auth-field select option{background:#dce2e3!important;color:#17232d!important}
 .auth-submit{
   background:#172d3c!important;color:#fff!important;
   box-shadow:0 8px 18px rgba(23,45,60,.16)!important;
@@ -521,12 +521,12 @@ header::after{background:linear-gradient(90deg,#55c2cb,#d9f3f2,#168b9b)}
 }
 
 
-/* Site-wide softer whites: three shades darker */
-:root{--card:#e5e9ea}
-.btn{background:#e6e9eb!important}
-.auth-loading-view,.auth-shell{background:#e6e9eb!important}
-.auth-field input,.auth-field select{background:#e9edef!important}
-.auth-field select option{background:#e6e9eb!important}
+/* متعادل‌سازی روشنایی سطوح برای کاهش خیرگی */
+:root{--bg:#d5dcde;--card:#dce2e3;--line:#c1ccce}
+.btn{background:#dce2e3!important}
+.auth-loading-view,.auth-shell{background:#dce2e3!important}
+.auth-field input,.auth-field select{background:#d5dcde!important}
+.auth-field select option{background:#dce2e3!important}
 
 </style>
 </head>
