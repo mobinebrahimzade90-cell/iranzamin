@@ -448,11 +448,89 @@ header::after{background:linear-gradient(90deg,#55c2cb,#d9f3f2,#168b9b)}
 .feat{background:linear-gradient(135deg,#168b9b,#116b7a)}
 .btn{color:#116b7a}
 
+
+/* ---------- refined light authentication ---------- */
+#authGate{
+  background:#fff!important;
+  color:#17232d!important;
+  background-image:linear-gradient(145deg,#fff 0%,#f7f9fa 100%)!important;
+}
+.auth-loading-view{
+  min-height:0!important;
+  width:min(100%,420px)!important;
+  padding:42px 28px!important;
+  border:1px solid #e1e6e9!important;
+  border-radius:24px!important;
+  background:#fff!important;
+  box-shadow:0 18px 55px rgba(20,35,48,.09)!important;
+}
+.auth-loading-brand{
+  width:82px;height:82px;margin:0 auto 22px;
+  display:grid;place-items:center;
+  border:1px solid #d5dde2;border-radius:22px;
+  background:#f3f5f6;color:#172d3c;
+}
+.auth-loading-brand span{
+  font-size:29px;font-weight:950;letter-spacing:-2px;
+}
+.auth-loading-kicker,.auth-kicker{
+  color:#536574!important;
+  font-size:10px;letter-spacing:2.4px;font-weight:900;
+}
+.auth-loading-view h2{
+  margin:12px 0 7px!important;color:#17232d!important;
+  font-size:22px!important;font-weight:900;
+}
+.auth-loading-view p{color:#697985!important;font-size:13px!important}
+.auth-shell{
+  border:1px solid #dce3e7!important;
+  border-radius:24px!important;
+  background:#fff!important;
+  color:#17232d!important;
+  box-shadow:0 20px 60px rgba(20,35,48,.10)!important;
+}
+.auth-shell:before{display:none!important}
+.auth-top h1{color:#17232d!important}
+.auth-top p{color:#667681!important}
+.auth-emblem{
+  background:#edf1f3!important;
+  color:#172d3c!important;
+  border:1px solid #dce3e7!important;
+  font-size:25px!important;
+}
+.auth-switch{background:#edf1f3!important}
+.auth-switch button{color:#536574!important}
+.auth-switch button.active{
+  background:#172d3c!important;color:#fff!important;
+  box-shadow:0 5px 13px rgba(23,45,60,.16)!important;
+}
+.auth-field label{color:#344653!important}
+.auth-field input,.auth-field select{
+  border:1px solid #d7e0e5!important;
+  background:#f8fafb!important;color:#17232d!important;
+}
+.auth-field input:focus,.auth-field select:focus{
+  border-color:#536d7e!important;
+  box-shadow:0 0 0 3px rgba(65,91,108,.12)!important;
+}
+.auth-field select option{background:#fff!important;color:#17232d!important}
+.auth-submit{
+  background:#172d3c!important;color:#fff!important;
+  box-shadow:0 8px 18px rgba(23,45,60,.16)!important;
+}
+.auth-submit:disabled{opacity:.55}
+.auth-error{color:#a52c3b!important}
+.auth-bottom{color:#657580!important}
+@media(max-width:520px){
+  .auth-loading-view{padding:34px 22px!important}
+  .auth-shell{padding:22px 18px!important}
+}
+
 </style>
 </head>
 <body class="auth-loading">
 <div id="authGate" aria-label="ورود به باشگاه">
-<div class="auth-loading-view" role="status" aria-live="polite"><div class="auth-loader-mark"><svg viewBox="0 0 120 120" role="img" aria-label="لباس تکواندو"><path d="M37 18 17 28 7 57l17 8 10-19-2 52h62l-2-52 10 19 17-8-10-29-20-10-14 8H51z" fill="#f8fafc" stroke="#9eafc2" stroke-width="2.5" stroke-linejoin="round"/><path d="m43 19 17 27 17-27-10-5H53z" fill="#142b43"/><path d="m60 46-9 13 9 8 9-8z" fill="#fff" stroke="#9eafc2" stroke-width="1.5"/><path d="M22 64h76v8H22z" fill="#142b43"/><path d="m53 64 7 8 7-8-2 16H55z" fill="#1e4662"/><path d="M33 97h54" stroke="#9eafc2" stroke-width="2" stroke-linecap="round"/></svg></div><div class="auth-loading-kicker">IRAN ZAMIN · DOJANG ACCESS</div><h2>دروازه باشگاه در حال باز شدن است</h2><p>در حال بررسی عضویت و آماده‌سازی میدان تمرین…</p><div class="auth-loader-track"><i></i></div></div>
+<div class="auth-loading-view" role="status" aria-live="polite"><div class="auth-loading-brand" aria-hidden="true"><span>IZ</span></div><div class="auth-loading-kicker">IRAN ZAMIN · DOJANG</div><h2>در حال آماده‌سازی باشگاه</h2><p>لطفاً چند لحظه صبر کنید</p></div>
 <section class="auth-shell">
 <div class="auth-top"><div class="auth-emblem">🥋</div><div class="auth-kicker">IRAN ZAMIN · DOJANG ACCESS</div><h1>ورود به میدان</h1><p>پروفایل هنرجویی خودت را بساز و وارد باشگاه شو</p></div>
 <div class="auth-switch"><button type="button" id="authLoginTab" class="active">ورود</button><button type="button" id="authSignupTab">ساخت حساب</button></div>
