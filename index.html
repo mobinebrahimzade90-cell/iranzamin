@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800;900&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
-  --bg:#e1e6e7; --card:#f5f7f7; --ink:#1a353b; --mute:#647b80; --line:#c9d3d5;
+  --bg:#e1e6e7; --card:#e5e9ea; --ink:#1a353b; --mute:#647b80; --line:#c9d3d5;
   --navy:#105568; --navy2:#176f80; --red:#168b9b; --red2:#116b7a; --blue:#55c2cb; --gold:#e5ad32; --silver:#a9bfc2; --bronze:#b98255; --green:#278d68;
   --belt:#fff; --hi:inset 0 1px 0 rgba(255,255,255,.9);
   --sh1:0 1px 2px rgba(12,23,54,.08),0 8px 18px -8px rgba(12,23,54,.22);
@@ -445,7 +445,7 @@ header::after{background:linear-gradient(90deg,#55c2cb,#d9f3f2,#168b9b)}
 
 /* ---------- refined light authentication ---------- */
 #authGate{
-  background:#fff!important;
+  background:#e6e9eb!important;
   color:#17232d!important;
   background-image:linear-gradient(145deg,#fff 0%,#f7f9fa 100%)!important;
 }
@@ -501,13 +501,13 @@ header::after{background:linear-gradient(90deg,#55c2cb,#d9f3f2,#168b9b)}
 .auth-field label{color:#344653!important}
 .auth-field input,.auth-field select{
   border:1px solid #d7e0e5!important;
-  background:#f8fafb!important;color:#17232d!important;
+  background:#e9edef!important;color:#17232d!important;
 }
 .auth-field input:focus,.auth-field select:focus{
   border-color:#536d7e!important;
   box-shadow:0 0 0 3px rgba(65,91,108,.12)!important;
 }
-.auth-field select option{background:#fff!important;color:#17232d!important}
+.auth-field select option{background:#e6e9eb!important;color:#17232d!important}
 .auth-submit{
   background:#172d3c!important;color:#fff!important;
   box-shadow:0 8px 18px rgba(23,45,60,.16)!important;
@@ -519,6 +519,14 @@ header::after{background:linear-gradient(90deg,#55c2cb,#d9f3f2,#168b9b)}
   .auth-loading-view{padding:34px 22px!important}
   .auth-shell{padding:22px 18px!important}
 }
+
+
+/* Site-wide softer whites: three shades darker */
+:root{--card:#e5e9ea}
+.btn{background:#e6e9eb!important}
+.auth-loading-view,.auth-shell{background:#e6e9eb!important}
+.auth-field input,.auth-field select{background:#e9edef!important}
+.auth-field select option{background:#e6e9eb!important}
 
 </style>
 </head>
