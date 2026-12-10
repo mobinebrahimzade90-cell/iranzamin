@@ -174,6 +174,17 @@ h2{font-size:18px;font-weight:900}
 .btn{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:10px 22px;border-radius:14px;font-weight:800;background:#fff;color:var(--red);box-shadow:0 10px 18px -6px rgba(0,0,0,.45),inset 0 -3px 0 rgba(0,0,0,.08);transition:.2s;align-self:flex-start;position:relative}
 .btn:hover{transform:translateY(-3px);box-shadow:0 18px 26px -8px rgba(0,0,0,.55)}
 .btn:active{transform:translateY(0) scale(.97)}
+.weekly-challenge{margin-top:12px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:var(--sh1),var(--hi);overflow:hidden}
+.weekly-challenge summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;cursor:pointer;font-weight:900}
+.weekly-challenge summary::-webkit-details-marker{display:none}
+.weekly-challenge summary::after{content:"";width:9px;height:9px;border-left:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(-45deg);transition:transform .2s;flex:none}
+.weekly-challenge[open] summary::after{transform:rotate(135deg)}
+.weekly-challenge .weekly-body{padding:0 16px 15px;border-top:1px solid var(--line)}
+.weekly-challenge .weekly-item{padding:12px 0;border-bottom:1px solid var(--line)}
+.weekly-challenge .weekly-item:last-child{border-bottom:0}
+.weekly-challenge .weekly-item b{display:block;font-size:14px}
+.weekly-challenge .weekly-item p{margin-top:4px;color:var(--mute);font-size:13px}
+.weekly-challenge .weekly-empty{padding:13px 0;color:var(--mute);font-size:13px}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;padding-top:4px}
 .pod{flex:1;max-width:130px;text-align:center;font-size:12.5px;font-weight:800}
 .pod .av{width:52px;height:52px;border-radius:50%;margin:0 auto 6px;display:grid;place-items:center;font-weight:900;font-size:20px;background:var(--bc,#fff);box-shadow:0 0 0 3px var(--card),0 0 0 6px var(--c),0 10px 16px -6px var(--c)}
@@ -1051,6 +1062,13 @@ const views={
     return `<section class="hero home-hero"><div class="rings"></div>${TAEGEUK}<div class="ghost">تکواندو</div>${TRI}<i class="k k1"></i><i class="k k2"></i><i class="k k3"></i><i class="k k4"></i><div class="ruler"></div><div class="hi in">${esc(S.club)}</div><h1 class="in">${esc(S.name)}</h1><div class="in"><span class="pill">مسیر قهرمانی تو ادامه دارد</span></div></section>
     <div class="ticker" id="noticeTicker"><button class="lab" id="noticeOpen" type="button">اطلاعیه</button>${IS_ADMIN?'<button class="content-admin-btn" type="button" data-content-manage="notices">＋ افزودن</button>':""}<div class="mask"><div class="trk">${[1,2].map(()=>NEWS.map(n=>`<span>${n.d} ${n.m} — ${n.t}</span>`).join("")).join("")}</div></div></div>
     <div class="grid g2" style="margin-top:14px"><div class="card cn"><h2 style="margin-bottom:8px">سکوی برترها</h2>${podium(all).replace('class="podium"','class="podium compact"')}</div></div>
+    <details class="weekly-challenge">
+      <summary>چالش هفته</summary>
+      <div class="weekly-body">
+        ${CHALLENGES.length?CHALLENGES.map((x,i)=>`<div class="weekly-item"><b>${fa(i+1)}. ${esc(x.n||"چالش هفته")}</b>${x.d?`<p>${esc(x.d)}</p>`:""}</div>`).join(""):'<div class="weekly-empty">هنوز چالشی برای این هفته ثبت نشده است.</div>'}
+        ${IS_ADMIN?'<div style="padding-top:12px"><button class="content-admin-btn" type="button" data-content-manage="challenges">مدیریت چالش هفته</button></div>':""}
+      </div>
+    </details>
     <div class="head"><h2>دسترسی سریع</h2></div><div class="grid g2">
     ${tile('data-sub-go="moves"',"bolt",["حرکات","تکنیک‌های کمربندها"],"var(--red)",MOVES.length)}
     ${tile('data-sub-go="forms"',"form",["فرم‌ها","پومسه‌ها"],"var(--blue)",FORMS.length)}
